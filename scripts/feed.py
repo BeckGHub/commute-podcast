@@ -9,7 +9,8 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 from scripts.config import cover_url, feed_url, site_url
-from scripts.episodes import sorted_episodes
+from scripts.episodes import resolve_episode_number, sorted_episodes
+from scripts.textutil import normalize_source_url
 
 ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
 ATOM_NS = "http://www.w3.org/2005/Atom"
@@ -43,6 +44,18 @@ def _itunes(tag: str) -> str:
     return f"{{{ITUNES_NS}}}{tag}"
 
 
+def with_source_link(description: str, source_url: str | None) -> str:
+    text = description or ""
+    if not source_url:
+        return text
+    marker = f"原文链接：{source_url}"
+    if marker in text or source_url in text:
+        return text
+    if text.strip():
+        return f"{text.rstrip()}\n\n{marker}"
+    return marker
+
+
 def _atom(tag: str) -> str:
     return f"{{{ATOM_NS}}}{tag}"
 
@@ -55,7 +68,7 @@ def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
     rss = ET.Element("rss", {"version": "2.0"})
     channel = ET.SubElement(rss, "channel")
 
-    title = str(config.get("title") or "通勤播客")
+    title = str(config.get("title") or "Commute Podcast")
     description = str(config.get("description") or title)
     author = str(config.get("author") or "Beck")
     language = str(config.get("language") or "zh-cn")
@@ -100,15 +113,17 @@ def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
     for episode in sorted_episodes(store, newest_first=True):
         item = ET.SubElement(channel, "item")
         episode_title = str(episode.get("title") or "未命名节目")
-        episode_description = str(episode.get("description") or episode_title)
+        source_url = normalize_source_url(episode.get("source_url"))
+        episode_description = with_source_link(str(episode.get("description") or episode_title), source_url)
         audio_url = str(episode["audio_url"])
         file_size = str(int(episode["file_size"]))
         guid = str(episode.get("guid") or episode.get("id"))
         duration = str(episode.get("duration") or "00:00:00")
+        item_link = source_url or homepage
 
         ET.SubElement(item, "title").text = episode_title
         ET.SubElement(item, "description").text = episode_description
-        ET.SubElement(item, "link").text = homepage
+        ET.SubElement(item, "link").text = item_link
         ET.SubElement(
             item,
             "enclosure",
@@ -122,8 +137,7 @@ def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
         ET.SubElement(item, _itunes("explicit")).text = explicit
         ET.SubElement(item, _itunes("duration")).text = duration
         ET.SubElement(item, _itunes("image"), {"href": image_url})
-        if episode.get("issue_number") is not None:
-            ET.SubElement(item, _itunes("episode")).text = str(episode["issue_number"])
+        ET.SubElement(item, _itunes("episode")).text = str(resolve_episode_number(episode, store))
 
     ET.indent(rss, space="  ")
     xml_body = ET.tostring(rss, encoding="unicode")

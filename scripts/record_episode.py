@@ -14,7 +14,15 @@ if str(ROOT) not in sys.path:
 
 from scripts.build_site import build_site
 from scripts.config import load_config
-from scripts.episodes import build_episode_record, load_episodes, save_episodes, upsert_episode, utc_now_iso
+from scripts.episodes import (
+    backfill_episode_numbers,
+    build_episode_record,
+    find_episode_index,
+    load_episodes,
+    save_episodes,
+    upsert_episode,
+    utc_now_iso,
+)
 
 
 def record_episode(
@@ -26,6 +34,7 @@ def record_episode(
     docs_dir: Path | None = None,
 ) -> dict:
     store = load_episodes(episodes_path)
+    backfill_episode_numbers(store)
     record = build_episode_record(
         episode_id=str(result["id"]),
         title=str(result["title"]),
@@ -37,12 +46,17 @@ def record_episode(
         guid=str(result.get("guid") or result["id"]),
         pub_date=str(result.get("pub_date") or utc_now_iso()),
         issue_number=result.get("issue_number"),
+        episode_number=result.get("episode_number"),
+        source_url=result.get("source_url"),
         voice=result.get("voice"),
         rate=result.get("rate"),
         release_tag=result.get("release_tag"),
     )
     upsert_episode(store, record)
     save_episodes(store, episodes_path)
+    index = find_episode_index(store, str(record["id"]))
+    if index is not None:
+        record = store["episodes"][index]
     build_site(
         config_path=config_path,
         episodes_path=episodes_path,

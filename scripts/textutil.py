@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import re
 from html import unescape
+from urllib.parse import urlparse
 
 METADATA_LINE = re.compile(
-    r"^(voice|rate|title)\s*:\s*(.+?)\s*$",
+    r"^(?:(voice|rate|title)\s*:\s*(.+?)|(source_url|source)\s*:\s*(.*?))\s*$",
     re.IGNORECASE,
 )
 
@@ -28,12 +29,24 @@ MULTI_BLANK = re.compile(r"\n{3,}")
 MULTI_SPACE = re.compile(r"[ \t]{2,}")
 
 
+def normalize_source_url(value: str | None) -> str | None:
+    """Return a stripped http(s) URL, or None for empty/invalid values."""
+    text = (value or "").strip()
+    if not text:
+        return None
+    parsed = urlparse(text)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
+    return text
+
+
 def parse_leading_metadata(body: str) -> tuple[dict[str, str], str]:
-    """Extract optional leading `voice:` / `rate:` / `title:` lines.
+    """Extract optional leading `voice:` / `rate:` / `title:` / `source_url:` lines.
 
     Metadata must appear at the top of the body. Blank lines before or
     between metadata lines are ignored. Parsing stops at the first
-    non-metadata, non-empty line.
+    non-metadata, non-empty line. `source:` is accepted as an alias for
+    `source_url:`. Invalid or empty source URLs are ignored.
     """
     text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
     lines = text.split("\n")
@@ -56,7 +69,14 @@ def parse_leading_metadata(body: str) -> tuple[dict[str, str], str]:
         match = METADATA_LINE.match(stripped)
         if not match:
             break
-        metadata[match.group(1).lower()] = match.group(2).strip()
+        key = (match.group(1) or match.group(3) or "").lower()
+        value = (match.group(2) if match.group(1) else match.group(4) or "").strip()
+        if key in {"source_url", "source"}:
+            normalized = normalize_source_url(value)
+            if normalized and "source_url" not in metadata:
+                metadata["source_url"] = normalized
+        elif value:
+            metadata[key] = value
         index += 1
 
     script = "\n".join(lines[index:]).strip()

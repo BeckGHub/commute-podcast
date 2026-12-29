@@ -1,5 +1,11 @@
 from scripts.config import load_config, resolve_voice_and_rate
-from scripts.textutil import clean_script, parse_leading_metadata, prepare_script, slugify
+from scripts.textutil import (
+    clean_script,
+    normalize_source_url,
+    parse_leading_metadata,
+    prepare_script,
+    slugify,
+)
 
 
 def test_clean_script_strips_markdown_but_keeps_speech():
@@ -50,6 +56,44 @@ def test_prepare_script_cleans_after_metadata():
     metadata, script = prepare_script("voice: zh-CN-YunxiNeural\n\n# 开场\n\n大家好。")
     assert metadata["voice"] == "zh-CN-YunxiNeural"
     assert script == "开场\n\n大家好。"
+
+
+def test_parse_source_url_metadata_and_alias():
+    body = """
+source_url: https://learn.grok.com/learn/article/ai-adoption-maturity-model
+voice: zh-CN-YunxiNeural
+
+今天聊成熟度模型。
+"""
+    metadata, script = parse_leading_metadata(body)
+    assert metadata["source_url"] == "https://learn.grok.com/learn/article/ai-adoption-maturity-model"
+    assert metadata["voice"] == "zh-CN-YunxiNeural"
+    assert script == "今天聊成熟度模型。"
+    assert "https://" not in script
+    assert "source_url" not in script
+
+    alias_metadata, alias_script = prepare_script(
+        "source: https://example.com/article\n\n正文开始。"
+    )
+    assert alias_metadata["source_url"] == "https://example.com/article"
+    assert alias_script == "正文开始。"
+    assert "https://example.com/article" not in alias_script
+
+
+def test_invalid_or_empty_source_url_is_ignored_but_stripped():
+    metadata, script = parse_leading_metadata("source_url:\n\n继续讲。")
+    assert "source_url" not in metadata
+    assert script == "继续讲。"
+
+    metadata, script = parse_leading_metadata("source_url: ftp://example.com/file\n\n继续讲。")
+    assert "source_url" not in metadata
+    assert script == "继续讲。"
+    assert "ftp://" not in script
+
+    assert normalize_source_url("https://example.com/a") == "https://example.com/a"
+    assert normalize_source_url("http://example.com/a") == "http://example.com/a"
+    assert normalize_source_url("javascript:alert(1)") is None
+    assert normalize_source_url("  ") is None
 
 
 def test_voice_rate_priority():

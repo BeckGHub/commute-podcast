@@ -1,4 +1,4 @@
-# 通勤播客
+# Commute Podcast
 
 把 Issue 里的中文口播稿自动合成 MP3，发布到 GitHub Releases，并更新 GitHub Pages 上的节目主页和 Podcast RSS。
 
@@ -71,6 +71,7 @@ https://beckghub.github.io/commute-podcast/feed.xml
 - `script`：口播稿
 - `voice`：可选
 - `rate`：可选
+- `source_url`：可选，原文链接
 
 手动发布没有 Issue 编号，Release 标签形如 `ep-YYYYMMDD-slug`。
 
@@ -88,9 +89,12 @@ https://beckghub.github.io/commute-podcast/feed.xml
 ```
 voice: zh-CN-XiaoxiaoNeural
 rate: +0%
+source_url: https://example.com/article
 
 今天通勤路上，我们聊一下 GitHub Actions 怎么把一篇稿子变成播客。
 ```
+
+`source_url:`（或别名 `source:`）会从口播稿里去掉，不会被语音读出来，并显示在节目主页和 RSS 摘要里。只接受 `http://` 或 `https://` 链接。
 
 常用中文音色：
 

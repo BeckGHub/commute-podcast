@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.config import load_config
 from scripts.cover import generate_cover
-from scripts.episodes import load_episodes, save_episodes
+from scripts.episodes import backfill_episode_numbers, load_episodes, save_episodes
 from scripts.feed import write_feed
 from scripts.site import write_index
 
@@ -31,14 +31,15 @@ def build_site(
     docs.mkdir(parents=True, exist_ok=True)
 
     episodes_file = episodes_path or (ROOT / "data" / "episodes.json")
-    if not episodes_file.exists():
+    numbered = backfill_episode_numbers(store)
+    if numbered or not episodes_file.exists():
         save_episodes(store, episodes_file)
 
     cover_path = docs / str(config.get("cover_filename") or "cover.png")
     if regenerate_cover or not cover_path.exists():
         generate_cover(
             cover_path,
-            title=str(config.get("title") or "通勤播客"),
+            title=str(config.get("title") or "Commute Podcast"),
             subtitle=str(config.get("subtitle") or "把通勤时间变成输入时间"),
             author=str(config.get("author") or "Beck"),
         )

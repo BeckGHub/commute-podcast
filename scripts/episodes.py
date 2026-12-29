@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from scripts.textutil import normalize_source_url
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_EPISODES_PATH = ROOT / "data" / "episodes.json"
 
@@ -56,6 +58,83 @@ def sorted_episodes(store: dict[str, Any], newest_first: bool = True) -> list[di
     return episodes
 
 
+def coerce_episode_number(value: Any) -> int | None:
+    if value in (None, ""):
+        return None
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number >= 1 else None
+
+
+def max_episode_number(store: dict[str, Any]) -> int:
+    numbers = [
+        number
+        for number in (coerce_episode_number(episode.get("episode_number")) for episode in store.get("episodes", []))
+        if number is not None
+    ]
+    return max(numbers, default=0)
+
+
+def next_episode_number(store: dict[str, Any]) -> int:
+    return max_episode_number(store) + 1
+
+
+def backfill_episode_numbers(store: dict[str, Any]) -> bool:
+    """Assign sequential episode_number values to legacy records that lack them.
+
+    When every episode is missing a number, records are numbered 1..N by pub_date.
+    When only some records are missing a number, existing numbers are kept and the
+    remaining records receive the next unused integers in pub_date order.
+    """
+    episodes = list(store.get("episodes", []))
+    changed = False
+    for episode in episodes:
+        number = coerce_episode_number(episode.get("episode_number"))
+        if number is not None and episode.get("episode_number") != number:
+            episode["episode_number"] = number
+            changed = True
+
+    missing = [episode for episode in episodes if coerce_episode_number(episode.get("episode_number")) is None]
+    if not missing:
+        return changed
+
+    if len(missing) == len(episodes):
+        for index, episode in enumerate(sorted(episodes, key=episode_sort_key), start=1):
+            episode["episode_number"] = index
+        return True
+
+    next_number = max_episode_number(store) + 1
+    for episode in sorted(missing, key=episode_sort_key):
+        episode["episode_number"] = next_number
+        next_number += 1
+    return True
+
+
+def chronological_episode_index(store: dict[str, Any], episode: dict[str, Any]) -> int:
+    ordered = sorted_episodes(store, newest_first=False)
+    target_id = str(episode.get("id") or "")
+    target_guid = str(episode.get("guid") or "")
+    for index, item in enumerate(ordered, start=1):
+        if item is episode:
+            return index
+        if target_id and str(item.get("id") or "") == target_id:
+            return index
+        if target_guid and str(item.get("guid") or "") == target_guid:
+            return index
+    return max(len(ordered), 1)
+
+
+def resolve_episode_number(episode: dict[str, Any], store: dict[str, Any] | None = None) -> int:
+    number = coerce_episode_number(episode.get("episode_number"))
+    if number is not None:
+        return number
+    if store is not None:
+        return chronological_episode_index(store, episode)
+    return 1
+
+
 def find_episode_index(store: dict[str, Any], episode_id: str) -> int | None:
     for index, episode in enumerate(store.get("episodes", [])):
         if str(episode.get("id")) == str(episode_id) or str(episode.get("guid")) == str(episode_id):
@@ -69,16 +148,40 @@ def upsert_episode(store: dict[str, Any], episode: dict[str, Any]) -> dict[str, 
     if missing:
         raise ValueError(f"Episode is missing required fields: {', '.join(missing)}")
 
+    backfill_episode_numbers(store)
+
     normalized = dict(episode)
     normalized["file_size"] = int(normalized["file_size"])
     if "duration_seconds" in normalized and normalized["duration_seconds"] is not None:
         normalized["duration_seconds"] = int(normalized["duration_seconds"])
+    if "issue_number" in normalized and normalized["issue_number"] is not None:
+        normalized["issue_number"] = int(normalized["issue_number"])
 
+    incoming_source_url = normalize_source_url(normalized.get("source_url"))
+    if incoming_source_url:
+        normalized["source_url"] = incoming_source_url
+    else:
+        normalized.pop("source_url", None)
+
+    incoming_number = coerce_episode_number(normalized.get("episode_number"))
     index = find_episode_index(store, str(normalized["id"]))
     episodes = list(store.get("episodes", []))
     if index is None:
+        normalized["episode_number"] = incoming_number if incoming_number is not None else next_episode_number(store)
         episodes.append(normalized)
     else:
+        existing = episodes[index]
+        existing_number = coerce_episode_number(existing.get("episode_number"))
+        if existing_number is not None:
+            normalized["episode_number"] = existing_number
+        elif incoming_number is not None:
+            normalized["episode_number"] = incoming_number
+        else:
+            normalized["episode_number"] = next_episode_number(store)
+        if "source_url" not in normalized:
+            existing_source_url = normalize_source_url(existing.get("source_url"))
+            if existing_source_url:
+                normalized["source_url"] = existing_source_url
         episodes[index] = normalized
     store["episodes"] = episodes
     return store
@@ -96,6 +199,8 @@ def build_episode_record(
     guid: str | None = None,
     pub_date: str | None = None,
     issue_number: int | None = None,
+    episode_number: int | None = None,
+    source_url: str | None = None,
     voice: str | None = None,
     rate: str | None = None,
     release_tag: str | None = None,
@@ -114,6 +219,11 @@ def build_episode_record(
     }
     if issue_number is not None:
         record["issue_number"] = int(issue_number)
+    if episode_number is not None:
+        record["episode_number"] = int(episode_number)
+    normalized_source_url = normalize_source_url(source_url)
+    if normalized_source_url:
+        record["source_url"] = normalized_source_url
     if voice:
         record["voice"] = voice
     if rate:

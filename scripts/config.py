@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = ROOT / "podcast_config.json"
 
 FALLBACK_CONFIG: dict[str, Any] = {
-    "title": "通勤播客",
+    "title": "Commute Podcast",
     "subtitle": "把通勤时间变成输入时间",
     "description": "Beck 的个人中文通勤播客。",
     "author": "Beck",
