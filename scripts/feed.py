@@ -68,7 +68,7 @@ def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
     rss = ET.Element("rss", {"version": "2.0"})
     channel = ET.SubElement(rss, "channel")
 
-    title = str(config.get("title") or "通勤播客")
+    title = str(config.get("title") or "Commute Podcast")
     description = str(config.get("description") or title)
     author = str(config.get("author") or "Beck")
     language = str(config.get("language") or "zh-cn")

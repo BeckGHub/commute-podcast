@@ -27,7 +27,8 @@ def test_index_html_lists_episode_and_rss():
         ),
     )
     html = build_index_html(config, store)
-    assert "通勤播客" in html
+    assert config["title"] in html
+    assert "Commute Podcast" in html
     assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
     assert "路上听完这一集" in html
     assert "<audio" in html
@@ -117,7 +118,8 @@ def test_empty_index_html_has_placeholder():
 
 def test_committed_index_html_exists_and_mentions_feed():
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-    assert "通勤播客" in html
+    assert load_config()["title"] in html
+    assert "Commute Podcast" in html
     assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
     assert "<audio" in html or "还没有节目" in html
     store = load_episodes(ROOT / "data" / "episodes.json")

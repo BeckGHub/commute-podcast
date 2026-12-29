@@ -57,7 +57,7 @@ def _center_text(
 def generate_cover(
     path: Path | str | None = None,
     *,
-    title: str = "通勤播客",
+    title: str = "Commute Podcast",
     subtitle: str = "把通勤时间变成输入时间",
     author: str = "Beck",
 ) -> Path:

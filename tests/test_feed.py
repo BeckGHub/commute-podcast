@@ -38,7 +38,8 @@ def test_feed_xml_is_valid_podcast_rss():
     assert root.attrib["version"] == "2.0"
     channel = root.find("channel")
     assert channel is not None
-    assert channel.findtext("title") == "通勤播客"
+    assert channel.findtext("title") == config["title"]
+    assert channel.findtext("title") == "Commute Podcast"
     assert channel.findtext("language") == "zh-cn"
     assert channel.findtext(f"{{{ITUNES_NS}}}author") == "Beck"
     assert channel.findtext(f"{{{ITUNES_NS}}}explicit") == "false"
@@ -183,7 +184,8 @@ def test_committed_empty_feed_is_well_formed():
     root = tree.getroot()
     assert root.tag == "rss"
     channel = root.find("channel")
-    assert channel.findtext("title") == "通勤播客"
+    assert channel.findtext("title") == load_config()["title"]
+    assert channel.findtext("title") == "Commute Podcast"
     assert channel.find(f"{{{ATOM_NS}}}link") is not None
     store = load_episodes(ROOT / "data" / "episodes.json")
     items = channel.findall("item")
@@ -205,4 +207,5 @@ def test_write_feed_roundtrip(tmp_path: Path):
     config = load_config()
     path = write_feed(config, {"episodes": []}, tmp_path / "feed.xml")
     root = ET.parse(path).getroot()
-    assert root.find("channel").findtext("title") == "通勤播客"
+    assert root.find("channel").findtext("title") == config["title"]
+    assert root.find("channel").findtext("title") == "Commute Podcast"

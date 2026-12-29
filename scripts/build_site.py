@@ -39,7 +39,7 @@ def build_site(
     if regenerate_cover or not cover_path.exists():
         generate_cover(
             cover_path,
-            title=str(config.get("title") or "通勤播客"),
+            title=str(config.get("title") or "Commute Podcast"),
             subtitle=str(config.get("subtitle") or "把通勤时间变成输入时间"),
             author=str(config.get("author") or "Beck"),
         )

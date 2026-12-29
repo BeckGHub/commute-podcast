@@ -56,7 +56,7 @@ def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
 
 
 def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
-    title = html.escape(str(config.get("title") or "通勤播客"))
+    title = html.escape(str(config.get("title") or "Commute Podcast"))
     subtitle = html.escape(str(config.get("subtitle") or ""))
     description = html.escape(str(config.get("description") or ""))
     author = html.escape(str(config.get("author") or "Beck"))
@@ -86,13 +86,17 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
   <link rel="icon" href="{cover}">
   <style>
     :root {{
-      --bg: #f4efe6;
-      --ink: #1d2433;
-      --muted: #5d6678;
-      --card: #fffdf8;
-      --line: #e4d9c8;
-      --accent: #c45c26;
-      --accent-ink: #fff;
+      --bg: #0E1013;
+      --bg-elevated: #111317;
+      --ink: #F4F2EC;
+      --muted: #A1A1AA;
+      --muted-warm: #9A9891;
+      --card: #171A1F;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #FF5A36;
+      --accent-hover: #FF784F;
+      --accent-soft: rgba(255, 90, 54, 0.14);
+      --accent-ink: #0E1013;
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -119,14 +123,25 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
       height: 112px;
       border-radius: 24px;
       object-fit: cover;
-      box-shadow: 0 10px 30px rgba(29, 36, 51, 0.12);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }}
     h1 {{
       margin: 0 0 6px;
       font-size: clamp(1.8rem, 4vw, 2.4rem);
+      color: var(--ink);
     }}
-    .subtitle, .byline, .episode p, .download, footer {{
+    .subtitle, .byline, .episode p, .download, .source, footer {{
       color: var(--muted);
+    }}
+    .byline {{
+      color: var(--muted-warm);
+    }}
+    a {{
+      color: var(--accent);
+    }}
+    a:hover, a:focus-visible {{
+      color: var(--accent-hover);
     }}
     .subscribe {{
       display: flex;
@@ -147,9 +162,14 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
       color: var(--accent-ink);
       font-weight: 600;
     }}
+    .subscribe a:hover, .subscribe a:focus-visible {{
+      background: var(--accent-hover);
+      color: var(--accent-ink);
+    }}
     .subscribe code {{
-      background: #efe6d8;
+      background: var(--bg-elevated);
       color: var(--ink);
+      border: 1px solid var(--line);
       overflow-wrap: anywhere;
       word-break: break-word;
       white-space: normal;
@@ -167,17 +187,18 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
     .episode h2 {{
       margin: 8px 0;
       font-size: 1.25rem;
+      color: var(--ink);
     }}
     .episode-meta {{
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      color: var(--muted);
+      color: var(--muted-warm);
       font-size: 0.92rem;
     }}
     .badge {{
-      background: #f3e0d2;
-      color: #8a3d14;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
       border-radius: 999px;
       padding: 0 10px;
     }}
@@ -185,10 +206,19 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
       width: 100%;
       margin-top: 8px;
     }}
-    .download a, .source a {{ color: var(--accent); }}
+    .download a, .source a {{
+      color: var(--accent);
+    }}
+    .download a:hover, .source a:hover,
+    .download a:focus-visible, .source a:focus-visible {{
+      color: var(--accent-hover);
+    }}
     footer {{
       margin-top: 36px;
       font-size: 0.92rem;
+    }}
+    footer a {{
+      color: var(--accent);
     }}
     @media (max-width: 640px) {{
       header {{
