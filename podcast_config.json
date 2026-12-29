@@ -1,0 +1,15 @@
+{
+  "title": "通勤播客",
+  "subtitle": "把通勤时间变成输入时间",
+  "description": "Beck 的个人中文通勤播客。每集是一段适合路上听的口播稿，内容覆盖技术、产品与日常思考。",
+  "author": "Beck",
+  "email": "",
+  "language": "zh-cn",
+  "category": "Technology",
+  "explicit": false,
+  "base_url": "https://beckghub.github.io/commute-podcast",
+  "default_voice": "zh-CN-YunxiNeural",
+  "default_rate": "+5%",
+  "cover_filename": "cover.png",
+  "feed_filename": "feed.xml"
+}

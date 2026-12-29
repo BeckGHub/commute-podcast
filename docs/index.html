@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>通勤播客</title>
+  <meta name="description" content="Beck 的个人中文通勤播客。每集是一段适合路上听的口播稿，内容覆盖技术、产品与日常思考。">
+  <link rel="alternate" type="application/rss+xml" title="通勤播客" href="https://beckghub.github.io/commute-podcast/feed.xml">
+  <link rel="icon" href="cover.png">
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --ink: #1d2433;
+      --muted: #5d6678;
+      --card: #fffdf8;
+      --line: #e4d9c8;
+      --accent: #c45c26;
+      --accent-ink: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      width: min(760px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 64px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    header img {
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
+      object-fit: cover;
+      box-shadow: 0 10px 30px rgba(29, 36, 51, 0.12);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+    }
+    .subtitle, .byline, .episode p, .download, footer {
+      color: var(--muted);
+    }
+    .subscribe {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 8px;
+    }
+    .subscribe a, .subscribe code {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .subscribe a {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .subscribe code {
+      background: #efe6d8;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+      line-height: 1.4;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    .episode {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .episode h2 {
+      margin: 8px 0;
+      font-size: 1.25rem;
+    }
+    .episode-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .badge {
+      background: #f3e0d2;
+      color: #8a3d14;
+      border-radius: 999px;
+      padding: 0 10px;
+    }
+    audio {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .download a { color: var(--accent); }
+    footer {
+      margin-top: 36px;
+      font-size: 0.92rem;
+    }
+    @media (max-width: 640px) {
+      header {
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+      .subscribe code {
+        width: 100%;
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="cover.png" alt="通勤播客 封面" width="112" height="112">
+      <div>
+        <h1>通勤播客</h1>
+        <p class="subtitle">把通勤时间变成输入时间</p>
+        <p class="byline">作者 Beck</p>
+        <p class="subtitle">Beck 的个人中文通勤播客。每集是一段适合路上听的口播稿，内容覆盖技术、产品与日常思考。</p>
+        <div class="subscribe">
+          <a href="https://beckghub.github.io/commute-podcast/feed.xml">订阅 RSS</a>
+          <code>https://beckghub.github.io/commute-podcast/feed.xml</code>
+        </div>
+      </div>
+    </header>
+    <section>
+      
+      <article class="episode empty">
+        <h2>还没有节目</h2>
+        <p>在仓库里新建 Issue 并贴上口播稿，或给 Issue 加上 <code>episode</code> 标签，工作流会自动合成音频并更新这一页。</p>
+      </article>
+        
+    </section>
+    <footer>
+      <p>节目主页：<a href="https://beckghub.github.io/commute-podcast/">https://beckghub.github.io/commute-podcast/</a></p>
+      <p>把 RSS 地址粘贴到 Apple Podcasts、Overcast、Pocket Casts 或小宇宙即可订阅。</p>
+    </footer>
+  </main>
+</body>
+</html>

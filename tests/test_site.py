@@ -1,0 +1,54 @@
+from pathlib import Path
+
+from scripts.config import load_config
+from scripts.episodes import build_episode_record, upsert_episode
+from scripts.site import build_index_html, write_index
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_index_html_lists_episode_and_rss():
+    config = load_config()
+    store = {"episodes": []}
+    upsert_episode(
+        store,
+        build_episode_record(
+            episode_id="ep-3",
+            title="路上听完这一集",
+            description="这一集讨论如何用 Issue 发布节目。",
+            audio_url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-3/ep-3.mp3",
+            file_size=1000,
+            duration="00:04:00",
+            duration_seconds=240,
+            guid="commute-podcast-ep-3",
+            pub_date="2026-12-29T08:00:00Z",
+            issue_number=3,
+        ),
+    )
+    html = build_index_html(config, store)
+    assert "通勤播客" in html
+    assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
+    assert "路上听完这一集" in html
+    assert "<audio" in html
+    assert "ep-3.mp3" in html
+    assert 'lang="zh-CN"' in html
+    assert "viewport" in html
+
+
+def test_empty_index_html_has_placeholder():
+    html = build_index_html(load_config(), {"episodes": []})
+    assert "还没有节目" in html
+    assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
+
+
+def test_committed_index_html_exists_and_mentions_feed():
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert "通勤播客" in html
+    assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
+    assert "<audio" in html or "还没有节目" in html
+
+
+def test_write_index(tmp_path: Path):
+    path = write_index(load_config(), {"episodes": []}, tmp_path / "index.html")
+    assert path.exists()
+    assert "订阅 RSS" in path.read_text(encoding="utf-8")
