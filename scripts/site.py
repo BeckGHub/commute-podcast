@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.config import feed_url, site_url
-from scripts.episodes import sorted_episodes
+from scripts.episodes import resolve_episode_number, sorted_episodes
 from scripts.feed import parse_pub_date
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,14 +21,13 @@ def _format_display_date(value: str) -> str:
         return value or ""
 
 
-def _episode_card(episode: dict[str, Any]) -> str:
+def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
     title = html.escape(str(episode.get("title") or "未命名节目"))
     description = html.escape(str(episode.get("description") or ""))
     audio_url = html.escape(str(episode.get("audio_url") or ""), quote=True)
     duration = html.escape(str(episode.get("duration") or ""))
     date = html.escape(_format_display_date(str(episode.get("pub_date") or "")))
-    issue_number = episode.get("issue_number")
-    badge = f"第 {int(issue_number)} 集" if issue_number is not None else "手动发布"
+    badge = f"第 {resolve_episode_number(episode, store)} 集"
     return f"""
       <article class="episode">
         <div class="episode-meta">
@@ -57,7 +56,7 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
     episodes = sorted_episodes(store, newest_first=True)
 
     if episodes:
-        listing = "\n".join(_episode_card(episode) for episode in episodes)
+        listing = "\n".join(_episode_card(episode, store) for episode in episodes)
     else:
         listing = """
       <article class="episode empty">

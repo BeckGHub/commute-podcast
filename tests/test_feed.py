@@ -23,6 +23,7 @@ def _sample_store():
             guid="commute-podcast-ep-1",
             pub_date="2026-12-29T12:00:00Z",
             issue_number=1,
+            episode_number=1,
         ),
     )
     return store
@@ -66,6 +67,71 @@ def test_feed_xml_is_valid_podcast_rss():
     assert guid.text == "commute-podcast-ep-1"
     assert item.findtext("pubDate")
     assert item.findtext(f"{{{ITUNES_NS}}}duration") == "00:03:21"
+    assert item.findtext(f"{{{ITUNES_NS}}}episode") == "1"
+
+
+def test_feed_uses_episode_number_instead_of_issue_number():
+    config = load_config()
+    store = {"episodes": []}
+    upsert_episode(
+        store,
+        build_episode_record(
+            episode_id="ep-2",
+            title="Issue 2 其实是第一集",
+            description="编号应与 Issue 脱钩。",
+            audio_url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-2/ep-2.mp3",
+            file_size=1000,
+            duration="00:04:03",
+            duration_seconds=243,
+            guid="commute-podcast-ep-2",
+            pub_date="2026-12-29T16:28:45Z",
+            issue_number=2,
+            episode_number=1,
+        ),
+    )
+    xml_text = build_feed_xml(config, store)
+    root = ET.fromstring(xml_text)
+    item = root.find("channel").find("item")
+    assert item.findtext(f"{{{ITUNES_NS}}}episode") == "1"
+    assert item.find("guid").text == "commute-podcast-ep-2"
+    assert item.find("enclosure").attrib["url"].endswith("/ep-2.mp3")
+
+
+def test_feed_falls_back_to_chronological_index_when_episode_number_missing():
+    config = load_config()
+    store = {
+        "episodes": [
+            build_episode_record(
+                episode_id="ep-5",
+                title="较新的一集",
+                description="缺少 episode_number。",
+                audio_url="https://example.com/ep-5.mp3",
+                file_size=1000,
+                duration="00:02:00",
+                duration_seconds=120,
+                guid="commute-podcast-ep-5",
+                pub_date="2026-12-30T10:00:00Z",
+                issue_number=5,
+            ),
+            build_episode_record(
+                episode_id="ep-2",
+                title="较早的一集",
+                description="缺少 episode_number。",
+                audio_url="https://example.com/ep-2.mp3",
+                file_size=1000,
+                duration="00:02:00",
+                duration_seconds=120,
+                guid="commute-podcast-ep-2",
+                pub_date="2026-12-29T10:00:00Z",
+                issue_number=2,
+            ),
+        ]
+    }
+    xml_text = build_feed_xml(config, store)
+    root = ET.fromstring(xml_text)
+    items = root.find("channel").findall("item")
+    assert [item.findtext("title") for item in items] == ["较新的一集", "较早的一集"]
+    assert [item.findtext(f"{{{ITUNES_NS}}}episode") for item in items] == ["2", "1"]
 
 
 def test_committed_empty_feed_is_well_formed():
@@ -79,6 +145,8 @@ def test_committed_empty_feed_is_well_formed():
     store = load_episodes(ROOT / "data" / "episodes.json")
     items = channel.findall("item")
     assert len(items) == len(store["episodes"])
+    if items:
+        assert items[0].findtext(f"{{{ITUNES_NS}}}episode") == "1"
 
 
 def test_write_feed_roundtrip(tmp_path: Path):

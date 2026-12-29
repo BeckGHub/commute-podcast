@@ -23,6 +23,7 @@ def test_index_html_lists_episode_and_rss():
             guid="commute-podcast-ep-3",
             pub_date="2026-12-29T08:00:00Z",
             issue_number=3,
+            episode_number=1,
         ),
     )
     html = build_index_html(config, store)
@@ -33,6 +34,49 @@ def test_index_html_lists_episode_and_rss():
     assert "ep-3.mp3" in html
     assert 'lang="zh-CN"' in html
     assert "viewport" in html
+    assert "第 1 集" in html
+    assert "第 3 集" not in html
+
+
+def test_index_html_uses_episode_number_for_dispatch_and_issue_episodes():
+    config = load_config()
+    store = {"episodes": []}
+    upsert_episode(
+        store,
+        build_episode_record(
+            episode_id="ep-2",
+            title="Issue 发布",
+            description="第一集。",
+            audio_url="https://example.com/ep-2.mp3",
+            file_size=1000,
+            duration="00:04:00",
+            duration_seconds=240,
+            guid="commute-podcast-ep-2",
+            pub_date="2026-12-29T08:00:00Z",
+            issue_number=2,
+            episode_number=1,
+        ),
+    )
+    upsert_episode(
+        store,
+        build_episode_record(
+            episode_id="ep-20261230-manual",
+            title="手动发布",
+            description="第二集。",
+            audio_url="https://example.com/manual.mp3",
+            file_size=1000,
+            duration="00:03:00",
+            duration_seconds=180,
+            guid="commute-podcast-ep-20261230-manual",
+            pub_date="2026-12-30T08:00:00Z",
+            episode_number=2,
+        ),
+    )
+    html = build_index_html(config, store)
+    assert "第 1 集" in html
+    assert "第 2 集" in html
+    assert "手动发布" in html
+    assert "第 3 集" not in html
 
 
 def test_empty_index_html_has_placeholder():
@@ -46,6 +90,9 @@ def test_committed_index_html_exists_and_mentions_feed():
     assert "通勤播客" in html
     assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
     assert "<audio" in html or "还没有节目" in html
+    if "<audio" in html:
+        assert "第 1 集" in html
+        assert "第 2 集" not in html
 
 
 def test_write_index(tmp_path: Path):

@@ -9,7 +9,7 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 from scripts.config import cover_url, feed_url, site_url
-from scripts.episodes import sorted_episodes
+from scripts.episodes import resolve_episode_number, sorted_episodes
 
 ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
 ATOM_NS = "http://www.w3.org/2005/Atom"
@@ -122,8 +122,7 @@ def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
         ET.SubElement(item, _itunes("explicit")).text = explicit
         ET.SubElement(item, _itunes("duration")).text = duration
         ET.SubElement(item, _itunes("image"), {"href": image_url})
-        if episode.get("issue_number") is not None:
-            ET.SubElement(item, _itunes("episode")).text = str(episode["issue_number"])
+        ET.SubElement(item, _itunes("episode")).text = str(resolve_episode_number(episode, store))
 
     ET.indent(rss, space="  ")
     xml_body = ET.tostring(rss, encoding="unicode")
