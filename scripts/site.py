@@ -9,6 +9,7 @@ from typing import Any
 from scripts.config import feed_url, site_url
 from scripts.episodes import resolve_episode_number, sorted_episodes
 from scripts.feed import parse_pub_date
+from scripts.textutil import normalize_source_url
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX_PATH = ROOT / "docs" / "index.html"
@@ -28,6 +29,14 @@ def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
     duration = html.escape(str(episode.get("duration") or ""))
     date = html.escape(_format_display_date(str(episode.get("pub_date") or "")))
     badge = f"第 {resolve_episode_number(episode, store)} 集"
+    source_url = normalize_source_url(episode.get("source_url"))
+    source_link = ""
+    if source_url:
+        escaped_source = html.escape(source_url, quote=True)
+        source_link = (
+            f'<p class="source"><a href="{escaped_source}" target="_blank" '
+            f'rel="noopener noreferrer">原文链接</a></p>'
+        )
     return f"""
       <article class="episode">
         <div class="episode-meta">
@@ -41,6 +50,7 @@ def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
           您的浏览器不支持 audio 元素。<a href="{audio_url}">下载本集 MP3</a>
         </audio>
         <p class="download"><a href="{audio_url}">下载 MP3</a></p>
+        {source_link}
       </article>
     """
 
@@ -175,7 +185,7 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
       width: 100%;
       margin-top: 8px;
     }}
-    .download a {{ color: var(--accent); }}
+    .download a, .source a {{ color: var(--accent); }}
     footer {{
       margin-top: 36px;
       font-size: 0.92rem;

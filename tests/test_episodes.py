@@ -186,6 +186,22 @@ def test_backfill_assigns_sequential_numbers_by_pub_date():
     assert backfill_episode_numbers(store) is False
 
 
+def test_upsert_persists_optional_source_url():
+    store = {"episodes": []}
+    upsert_episode(
+        store,
+        _record(source_url="https://learn.grok.com/learn/article/ai-adoption-maturity-model"),
+    )
+    assert store["episodes"][0]["source_url"] == "https://learn.grok.com/learn/article/ai-adoption-maturity-model"
+
+    upsert_episode(store, _record(title="第一集（修订）"))
+    assert store["episodes"][0]["title"] == "第一集（修订）"
+    assert store["episodes"][0]["source_url"] == "https://learn.grok.com/learn/article/ai-adoption-maturity-model"
+
+    upsert_episode(store, _record(source_url="ftp://example.com/not-allowed"))
+    assert store["episodes"][0]["source_url"] == "https://learn.grok.com/learn/article/ai-adoption-maturity-model"
+
+
 def test_resolve_episode_number_falls_back_to_chronological_index():
     store = {
         "episodes": [

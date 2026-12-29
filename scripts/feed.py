@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 
 from scripts.config import cover_url, feed_url, site_url
 from scripts.episodes import resolve_episode_number, sorted_episodes
+from scripts.textutil import normalize_source_url
 
 ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
 ATOM_NS = "http://www.w3.org/2005/Atom"
@@ -41,6 +42,18 @@ def rfc822(value: str | datetime) -> str:
 
 def _itunes(tag: str) -> str:
     return f"{{{ITUNES_NS}}}{tag}"
+
+
+def with_source_link(description: str, source_url: str | None) -> str:
+    text = description or ""
+    if not source_url:
+        return text
+    marker = f"原文链接：{source_url}"
+    if marker in text or source_url in text:
+        return text
+    if text.strip():
+        return f"{text.rstrip()}\n\n{marker}"
+    return marker
 
 
 def _atom(tag: str) -> str:
@@ -100,15 +113,17 @@ def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
     for episode in sorted_episodes(store, newest_first=True):
         item = ET.SubElement(channel, "item")
         episode_title = str(episode.get("title") or "未命名节目")
-        episode_description = str(episode.get("description") or episode_title)
+        source_url = normalize_source_url(episode.get("source_url"))
+        episode_description = with_source_link(str(episode.get("description") or episode_title), source_url)
         audio_url = str(episode["audio_url"])
         file_size = str(int(episode["file_size"]))
         guid = str(episode.get("guid") or episode.get("id"))
         duration = str(episode.get("duration") or "00:00:00")
+        item_link = source_url or homepage
 
         ET.SubElement(item, "title").text = episode_title
         ET.SubElement(item, "description").text = episode_description
-        ET.SubElement(item, "link").text = homepage
+        ET.SubElement(item, "link").text = item_link
         ET.SubElement(
             item,
             "enclosure",

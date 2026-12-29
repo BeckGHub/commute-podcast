@@ -6,7 +6,7 @@
     <description>Beck 的个人中文通勤播客。每集是一段适合路上听的口播稿，内容覆盖技术、产品与日常思考。</description>
     <language>zh-cn</language>
     <copyright>© Beck</copyright>
-    <lastBuildDate>Tue, 29 Dec 2026 16:38:26 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 16:49:18 +0000</lastBuildDate>
     <generator>commute-podcast</generator>
     <atom:link href="https://beckghub.github.io/commute-podcast/feed.xml" rel="self" type="application/rss+xml" />
     <itunes:author>Beck</itunes:author>
@@ -48,8 +48,10 @@
 
 拿我们做 Salesforce 开发和架构的日常来说，最适合拿来试水的其实就是日常维护和重构。比如线上冒出一个急修单，或者要给老 Apex 类补一批单测，以前可能停在第一层自动补全，或者第二层让 AI 生成个片段。其实完全可以挑一个每周都会碰到的真实小活，试着往上一层走。比如把仓库规范写清楚，用第三层多轮带着 Agent 改完，或者把验收标准定死，直接委派给异步 Agent 跑完提 PR，自己专注做 Review 和架构把关。
 
-文章最后的建议也很接地气，别一上来就做宏大规划。先对照五个层级找准自己今天在哪一层，从本周的真实工作里挑一件小事，往上跨一层试试。等这种协作方式变成习惯了，再往下一层走。好啦，今天就聊到这，祝你通勤顺利，咱们下期见。</description>
-      <link>https://beckghub.github.io/commute-podcast/</link>
+文章最后的建议也很接地气，别一上来就做宏大规划。先对照五个层级找准自己今天在哪一层，从本周的真实工作里挑一件小事，往上跨一层试试。等这种协作方式变成习惯了，再往下一层走。好啦，今天就聊到这，祝你通勤顺利，咱们下期见。
+
+原文链接：https://learn.grok.com/learn/article/ai-adoption-maturity-model</description>
+      <link>https://learn.grok.com/learn/article/ai-adoption-maturity-model</link>
       <enclosure url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-2/ep-2.mp3" length="1455840" type="audio/mpeg" />
       <guid isPermaLink="false">commute-podcast-ep-2</guid>
       <pubDate>Tue, 29 Dec 2026 16:28:45 +0000</pubDate>
@@ -76,7 +78,9 @@
 
 拿我们做 Salesforce 开发和架构的日常来说，最适合拿来试水的其实就是日常维护和重构。比如线上冒出一个急修单，或者要给老 Apex 类补一批单测，以前可能停在第一层自动补全，或者第二层让 AI 生成个片段。其实完全可以挑一个每周都会碰到的真实小活，试着往上一层走。比如把仓库规范写清楚，用第三层多轮带着 Agent 改完，或者把验收标准定死，直接委派给异步 Agent 跑完提 PR，自己专注做 Review 和架构把关。
 
-文章最后的建议也很接地气，别一上来就做宏大规划。先对照五个层级找准自己今天在哪一层，从本周的真实工作里挑一件小事，往上跨一层试试。等这种协作方式变成习惯了，再往下一层走。好啦，今天就聊到这，祝你通勤顺利，咱们下期见。</itunes:summary>
+文章最后的建议也很接地气，别一上来就做宏大规划。先对照五个层级找准自己今天在哪一层，从本周的真实工作里挑一件小事，往上跨一层试试。等这种协作方式变成习惯了，再往下一层走。好啦，今天就聊到这，祝你通勤顺利，咱们下期见。
+
+原文链接：https://learn.grok.com/learn/article/ai-adoption-maturity-model</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
       <itunes:duration>00:04:03</itunes:duration>
       <itunes:image href="https://beckghub.github.io/commute-podcast/cover.png" />

@@ -79,6 +79,36 @@ def test_index_html_uses_episode_number_for_dispatch_and_issue_episodes():
     assert "第 3 集" not in html
 
 
+def test_index_html_renders_source_url_link():
+    config = load_config()
+    source_url = "https://learn.grok.com/learn/article/ai-adoption-maturity-model"
+    store = {"episodes": []}
+    upsert_episode(
+        store,
+        build_episode_record(
+            episode_id="ep-2",
+            title="成熟度模型",
+            description="今天聊一篇文章。",
+            audio_url="https://example.com/ep-2.mp3",
+            file_size=1000,
+            duration="00:04:00",
+            duration_seconds=240,
+            guid="commute-podcast-ep-2",
+            pub_date="2026-12-29T08:00:00Z",
+            issue_number=2,
+            episode_number=1,
+            source_url=source_url,
+        ),
+    )
+    html = build_index_html(config, store)
+    assert "原文链接" in html
+    assert f'href="{source_url}"' in html
+    assert 'target="_blank"' in html
+    assert 'rel="noopener noreferrer"' in html
+    assert "<audio" in html
+    assert "下载 MP3" in html
+
+
 def test_empty_index_html_has_placeholder():
     html = build_index_html(load_config(), {"episodes": []})
     assert "还没有节目" in html
@@ -98,6 +128,11 @@ def test_committed_index_html_exists_and_mentions_feed():
             assert isinstance(episode_number, int)
             assert episode_number >= 1
             assert f"第 {episode_number} 集" in html
+            source_url = episode.get("source_url")
+            if source_url:
+                assert "原文链接" in html
+                assert f'href="{source_url}"' in html
+                assert 'rel="noopener noreferrer"' in html
 
 
 def test_write_index(tmp_path: Path):

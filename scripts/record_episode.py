@@ -47,6 +47,7 @@ def record_episode(
         pub_date=str(result.get("pub_date") or utc_now_iso()),
         issue_number=result.get("issue_number"),
         episode_number=result.get("episode_number"),
+        source_url=result.get("source_url"),
         voice=result.get("voice"),
         rate=result.get("rate"),
         release_tag=result.get("release_tag"),

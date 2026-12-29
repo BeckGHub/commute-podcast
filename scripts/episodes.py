@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from scripts.textutil import normalize_source_url
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_EPISODES_PATH = ROOT / "data" / "episodes.json"
 
@@ -155,6 +157,12 @@ def upsert_episode(store: dict[str, Any], episode: dict[str, Any]) -> dict[str, 
     if "issue_number" in normalized and normalized["issue_number"] is not None:
         normalized["issue_number"] = int(normalized["issue_number"])
 
+    incoming_source_url = normalize_source_url(normalized.get("source_url"))
+    if incoming_source_url:
+        normalized["source_url"] = incoming_source_url
+    else:
+        normalized.pop("source_url", None)
+
     incoming_number = coerce_episode_number(normalized.get("episode_number"))
     index = find_episode_index(store, str(normalized["id"]))
     episodes = list(store.get("episodes", []))
@@ -170,6 +178,10 @@ def upsert_episode(store: dict[str, Any], episode: dict[str, Any]) -> dict[str, 
             normalized["episode_number"] = incoming_number
         else:
             normalized["episode_number"] = next_episode_number(store)
+        if "source_url" not in normalized:
+            existing_source_url = normalize_source_url(existing.get("source_url"))
+            if existing_source_url:
+                normalized["source_url"] = existing_source_url
         episodes[index] = normalized
     store["episodes"] = episodes
     return store
@@ -188,6 +200,7 @@ def build_episode_record(
     pub_date: str | None = None,
     issue_number: int | None = None,
     episode_number: int | None = None,
+    source_url: str | None = None,
     voice: str | None = None,
     rate: str | None = None,
     release_tag: str | None = None,
@@ -208,6 +221,9 @@ def build_episode_record(
         record["issue_number"] = int(issue_number)
     if episode_number is not None:
         record["episode_number"] = int(episode_number)
+    normalized_source_url = normalize_source_url(source_url)
+    if normalized_source_url:
+        record["source_url"] = normalized_source_url
     if voice:
         record["voice"] = voice
     if rate:

@@ -97,6 +97,49 @@ def test_feed_uses_episode_number_instead_of_issue_number():
     assert item.find("enclosure").attrib["url"].endswith("/ep-2.mp3")
 
 
+def test_feed_uses_source_url_for_link_and_show_notes():
+    config = load_config()
+    source_url = "https://learn.grok.com/learn/article/ai-adoption-maturity-model"
+    store = {"episodes": []}
+    upsert_episode(
+        store,
+        build_episode_record(
+            episode_id="ep-2",
+            title="成熟度模型",
+            description="今天聊一篇文章。",
+            audio_url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-2/ep-2.mp3",
+            file_size=1000,
+            duration="00:04:03",
+            duration_seconds=243,
+            guid="commute-podcast-ep-2",
+            pub_date="2026-12-29T16:28:45Z",
+            issue_number=2,
+            episode_number=1,
+            source_url=source_url,
+        ),
+    )
+    xml_text = build_feed_xml(config, store)
+    root = ET.fromstring(xml_text)
+    item = root.find("channel").find("item")
+    assert item.findtext("link") == source_url
+    assert item.findtext("description").endswith(f"原文链接：{source_url}")
+    assert item.findtext(f"{{{ITUNES_NS}}}summary").endswith(f"原文链接：{source_url}")
+    assert item.findtext("description").count(source_url) == 1
+
+    store["episodes"][0]["description"] = f"今天聊一篇文章。\n\n原文链接：{source_url}"
+    xml_text = build_feed_xml(config, store)
+    item = ET.fromstring(xml_text).find("channel").find("item")
+    assert item.findtext("description").count(f"原文链接：{source_url}") == 1
+
+
+def test_feed_falls_back_to_homepage_link_without_source_url():
+    config = load_config()
+    xml_text = build_feed_xml(config, _sample_store())
+    item = ET.fromstring(xml_text).find("channel").find("item")
+    assert item.findtext("link") == "https://beckghub.github.io/commute-podcast/"
+    assert "原文链接：" not in (item.findtext("description") or "")
+
+
 def test_feed_falls_back_to_chronological_index_when_episode_number_missing():
     config = load_config()
     store = {
@@ -150,6 +193,12 @@ def test_committed_empty_feed_is_well_formed():
         for episode in sorted_episodes(store, newest_first=True)
     ]
     assert [item.findtext(f"{{{ITUNES_NS}}}episode") for item in items] == expected_numbers
+    for item, episode in zip(items, sorted_episodes(store, newest_first=True)):
+        source_url = episode.get("source_url")
+        if source_url:
+            assert item.findtext("link") == source_url
+            assert f"原文链接：{source_url}" in (item.findtext("description") or "")
+            assert f"原文链接：{source_url}" in (item.findtext(f"{{{ITUNES_NS}}}summary") or "")
 
 
 def test_write_feed_roundtrip(tmp_path: Path):

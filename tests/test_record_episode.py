@@ -68,6 +68,7 @@ def test_record_episode_increments_and_preserves_numbers(tmp_path: Path):
         "issue_number": 2,
         "release_tag": "ep-2",
         "pub_date": "2026-12-29T10:00:00Z",
+        "source_url": "https://learn.grok.com/learn/article/ai-adoption-maturity-model",
     }
     first_url = "https://github.com/BeckGHub/commute-podcast/releases/download/ep-2/ep-2.mp3"
     record_episode(first, first_url, episodes_path=episodes_path, docs_dir=docs_dir)
@@ -93,6 +94,7 @@ def test_record_episode_increments_and_preserves_numbers(tmp_path: Path):
     assert by_id["ep-2"]["issue_number"] == 2
     assert by_id["ep-2"]["guid"] == "commute-podcast-ep-2"
     assert by_id["ep-2"]["audio_url"] == first_url
+    assert by_id["ep-2"]["source_url"] == "https://learn.grok.com/learn/article/ai-adoption-maturity-model"
     assert by_id["ep-20261230-manual"]["episode_number"] == 2
     assert "issue_number" not in by_id["ep-20261230-manual"]
 
