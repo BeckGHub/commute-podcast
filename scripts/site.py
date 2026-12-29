@@ -119,20 +119,24 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
   <link rel="icon" href="{cover}">
   <style>
     :root {{
-      color-scheme: dark;
-      --bg: #0E1013;
-      --bg-elevated: #111317;
-      --ink: #F4F2EC;
-      --muted: #A1A1AA;
-      --muted-warm: #9A9891;
-      --card: #171A1F;
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.14);
-      --action-line: rgba(255, 255, 255, 0.12);
-      --accent: #FF5A36;
-      --accent-hover: #FF784F;
-      --accent-soft: rgba(255, 90, 54, 0.14);
-      --accent-ink: #0E1013;
+      color-scheme: light;
+      --bg: #F7F6F2;
+      --bg-elevated: #F2F0EA;
+      --ink: #18181B;
+      --muted: #52525B;
+      --muted-warm: #6B6963;
+      --card: #FFFFFF;
+      --line: #E6E3DC;
+      --line-strong: #DFDCD4;
+      --action-line: #DFDCD4;
+      --pill-ink: #27272A;
+      --accent: #E84D28;
+      --accent-bright: #FF5A36;
+      --accent-hover: #D63F1C;
+      --accent-soft: rgba(232, 77, 40, 0.10);
+      --badge-ink: #C93D1B;
+      --accent-ink: #FFFFFF;
+      --card-shadow: 0 1px 3px rgba(17, 19, 23, 0.04), 0 8px 24px rgba(17, 19, 23, 0.04);
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -159,16 +163,19 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
       height: 152px;
       border-radius: 24px;
       object-fit: cover;
-      border: 1px solid var(--line-strong);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(17, 19, 23, 0.16);
     }}
     h1 {{
       margin: 0 0 6px;
       font-size: clamp(1.8rem, 4vw, 2.4rem);
       color: var(--ink);
     }}
-    .subtitle, .byline, .episode p, footer {{
+    .subtitle, .byline, footer {{
       color: var(--muted);
+    }}
+    .episode p {{
+      color: var(--ink);
     }}
     .byline {{
       color: var(--muted-warm);
@@ -205,8 +212,8 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
     }}
     .subscribe button {{
       border: 1px solid var(--action-line);
-      background: transparent;
-      color: var(--ink);
+      background: var(--card);
+      color: var(--pill-ink);
       cursor: pointer;
     }}
     .subscribe button:hover, .subscribe button:focus-visible {{
@@ -215,8 +222,8 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
     }}
     .subscribe code {{
       background: var(--bg-elevated);
-      color: var(--ink);
-      border: 1px solid var(--line);
+      color: var(--pill-ink);
+      border: 1px solid var(--action-line);
       overflow-wrap: anywhere;
       word-break: break-word;
       white-space: normal;
@@ -230,6 +237,7 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
       border-radius: 20px;
       padding: 20px;
       margin: 16px 0;
+      box-shadow: var(--card-shadow);
     }}
     .episode h2 {{
       margin: 8px 0 14px;
@@ -245,14 +253,14 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
     }}
     .badge {{
       background: var(--accent-soft);
-      color: var(--accent-hover);
+      color: var(--badge-ink);
       border-radius: 999px;
       padding: 0 10px;
     }}
     audio {{
       width: 100%;
-      color-scheme: dark;
-      background: var(--bg-elevated);
+      color-scheme: light;
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
     }}
@@ -269,9 +277,9 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
       padding: 0 14px;
       border-radius: 999px;
       border: 1px solid var(--action-line);
-      color: var(--ink);
+      color: var(--pill-ink);
       text-decoration: none;
-      background: transparent;
+      background: var(--card);
     }}
     .action:hover, .action:focus-visible {{
       border-color: var(--accent);
@@ -314,7 +322,7 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
     .transcript-body p {{
       margin: 0 0 1em;
       line-height: 1.8;
-      color: var(--muted);
+      color: var(--ink);
     }}
     .transcript-body p:last-child {{
       margin-bottom: 0;

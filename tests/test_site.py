@@ -164,7 +164,9 @@ def test_index_html_uses_player_first_collapsible_transcript():
     assert "<details class=\"transcript\">" in html
     assert "<p>第一段开场。</p>" in html
     assert "<p>第二段继续展开，内容比较长，用来确认完整口播稿会按段落拆开。</p>" in html
-    assert "color-scheme: dark" in html
+    assert "color-scheme: light" in html
+    assert "#F7F6F2" in html
+    assert "#18181B" in html
     assert "复制 RSS" in html
     assert "-webkit-line-clamp: 2" in html
 
