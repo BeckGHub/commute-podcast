@@ -2,7 +2,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from scripts.config import load_config
-from scripts.episodes import build_episode_record, load_episodes, upsert_episode
+from scripts.episodes import build_episode_record, load_episodes, sorted_episodes, upsert_episode
 from scripts.feed import ATOM_NS, ITUNES_NS, build_feed_xml, write_feed
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -145,8 +145,11 @@ def test_committed_empty_feed_is_well_formed():
     store = load_episodes(ROOT / "data" / "episodes.json")
     items = channel.findall("item")
     assert len(items) == len(store["episodes"])
-    if items:
-        assert items[0].findtext(f"{{{ITUNES_NS}}}episode") == "1"
+    expected_numbers = [
+        str(episode["episode_number"])
+        for episode in sorted_episodes(store, newest_first=True)
+    ]
+    assert [item.findtext(f"{{{ITUNES_NS}}}episode") for item in items] == expected_numbers
 
 
 def test_write_feed_roundtrip(tmp_path: Path):

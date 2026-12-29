@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from scripts.config import load_config
-from scripts.episodes import build_episode_record, upsert_episode
+from scripts.episodes import build_episode_record, load_episodes, upsert_episode
 from scripts.site import build_index_html, write_index
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,9 +90,14 @@ def test_committed_index_html_exists_and_mentions_feed():
     assert "通勤播客" in html
     assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
     assert "<audio" in html or "还没有节目" in html
-    if "<audio" in html:
-        assert "第 1 集" in html
-        assert "第 2 集" not in html
+    store = load_episodes(ROOT / "data" / "episodes.json")
+    episodes = store["episodes"]
+    if episodes:
+        for episode in episodes:
+            episode_number = episode["episode_number"]
+            assert isinstance(episode_number, int)
+            assert episode_number >= 1
+            assert f"第 {episode_number} 集" in html
 
 
 def test_write_index(tmp_path: Path):
