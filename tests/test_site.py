@@ -1,6 +1,7 @@
+import hashlib
 from pathlib import Path
 
-from scripts.config import load_config
+from scripts.config import cover_src, load_config
 from scripts.episodes import build_episode_record, load_episodes, upsert_episode
 from scripts.site import build_index_html, write_index
 
@@ -37,6 +38,9 @@ def test_index_html_lists_episode_and_rss():
     assert "viewport" in html
     assert "第 1 集" in html
     assert "第 3 集" not in html
+    expected_src = cover_src(config)
+    assert expected_src.startswith("cover.png?v=")
+    assert f'<img src="{expected_src}"' in html
 
 
 def test_index_html_uses_episode_number_for_dispatch_and_issue_episodes():
@@ -115,7 +119,19 @@ def test_index_html_renders_source_url_link():
 def test_empty_index_html_has_placeholder():
     html = build_index_html(load_config(), {"episodes": []})
     assert "还没有节目" in html
+    assert "贴上文稿" in html
+    assert "口播稿" not in html
     assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
+
+
+def test_index_html_omits_empty_podcast_description():
+    config = load_config()
+    html = build_index_html(config, {"episodes": []})
+    assert "Beck 的个人中文通勤播客。" not in html
+    assert '<p class="subtitle"></p>' not in html
+    assert html.count('<p class="subtitle">') == 1
+    assert "把通勤时间变成输入时间" in html
+    assert '<meta name="description" content="Commute Podcast">' in html
 
 
 def test_committed_index_html_exists_and_mentions_feed():
@@ -124,6 +140,11 @@ def test_committed_index_html_exists_and_mentions_feed():
     assert "Commute Podcast" in html
     assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
     assert "<audio" in html or "还没有节目" in html
+    expected_hash = hashlib.sha256((ROOT / "docs" / "cover.png").read_bytes()).hexdigest()[:8]
+    assert f'<img src="cover.png?v={expected_hash}"' in html
+    assert "Beck 的个人中文通勤播客。" not in html
+    assert "口播稿" not in html
+    assert "展开完整文稿" in html or "还没有节目" in html
     store = load_episodes(ROOT / "data" / "episodes.json")
     episodes = store["episodes"]
     if episodes:
@@ -147,7 +168,7 @@ def test_index_html_uses_player_first_collapsible_transcript():
         build_episode_record(
             episode_id="ep-2",
             title="成熟度模型",
-            description="第一段开场。\n\n第二段继续展开，内容比较长，用来确认完整口播稿会按段落拆开。",
+            description="第一段开场。\n\n第二段继续展开，内容比较长，用来确认完整文稿会按段落拆开。",
             audio_url="https://example.com/ep-2.mp3",
             file_size=1000,
             duration="00:04:00",
@@ -160,10 +181,11 @@ def test_index_html_uses_player_first_collapsible_transcript():
     html = build_index_html(config, store)
     assert html.index("<h2>成熟度模型</h2>") < html.index("<audio")
     assert html.index("<audio") < html.index('class="preview"')
-    assert "展开完整口播稿" in html
+    assert "展开完整文稿" in html
+    assert "口播稿" not in html
     assert "<details class=\"transcript\">" in html
     assert "<p>第一段开场。</p>" in html
-    assert "<p>第二段继续展开，内容比较长，用来确认完整口播稿会按段落拆开。</p>" in html
+    assert "<p>第二段继续展开，内容比较长，用来确认完整文稿会按段落拆开。</p>" in html
     assert "color-scheme: light" in html
     assert "#F7F6F2" in html
     assert "#18181B" in html

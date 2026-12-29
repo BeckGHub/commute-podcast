@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from scripts.config import feed_url, site_url
+from scripts.config import cover_src, feed_url, site_url
 from scripts.episodes import resolve_episode_number, sorted_episodes
 from scripts.feed import parse_pub_date
 from scripts.textutil import excerpt, normalize_source_url
@@ -60,7 +60,7 @@ def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
     if transcript:
         transcript_block = f"""
         <details class="transcript">
-          <summary>展开完整口播稿</summary>
+          <summary>展开完整文稿</summary>
           <div class="transcript-body">
 {transcript}
           </div>
@@ -88,14 +88,24 @@ def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
     """
 
 
-def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
-    title = html.escape(str(config.get("title") or "Commute Podcast"))
+def build_index_html(
+    config: dict[str, Any],
+    store: dict[str, Any],
+    cover_path: Path | str | None = None,
+) -> str:
+    raw_title = str(config.get("title") or "Commute Podcast")
+    raw_description = str(config.get("description") or "").strip()
+    title = html.escape(raw_title)
     subtitle = html.escape(str(config.get("subtitle") or ""))
-    description = html.escape(str(config.get("description") or ""))
+    description = html.escape(raw_description)
+    meta_description = html.escape(raw_description or raw_title)
+    description_block = (
+        f'<p class="subtitle">{description}</p>' if raw_description else ""
+    )
     author = html.escape(str(config.get("author") or "Beck"))
     rss = html.escape(feed_url(config), quote=True)
     homepage = html.escape(site_url(config), quote=True)
-    cover = html.escape(str(config.get("cover_filename") or "cover.png"), quote=True)
+    cover = html.escape(cover_src(config, cover_path=cover_path), quote=True)
     episodes = sorted_episodes(store, newest_first=True)
 
     if episodes:
@@ -104,7 +114,7 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
         listing = """
       <article class="episode empty">
         <h2>还没有节目</h2>
-        <p>在仓库里新建 Issue 并贴上口播稿，或给 Issue 加上 <code>episode</code> 标签，工作流会自动合成音频并更新这一页。</p>
+        <p>在仓库里新建 Issue 并贴上文稿，或给 Issue 加上 <code>episode</code> 标签，工作流会自动合成音频并更新这一页。</p>
       </article>
         """
 
@@ -114,7 +124,7 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
-  <meta name="description" content="{description}">
+  <meta name="description" content="{meta_description}">
   <link rel="alternate" type="application/rss+xml" title="{title}" href="{rss}">
   <link rel="icon" href="{cover}">
   <style>
@@ -358,7 +368,7 @@ def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
         <h1>{title}</h1>
         <p class="subtitle">{subtitle}</p>
         <p class="byline">作者 {author}</p>
-        <p class="subtitle">{description}</p>
+        {description_block}
         <div class="subscribe">
           <a href="{rss}">订阅 RSS</a>
           <button type="button" class="copy-rss" data-rss="{rss}">复制 RSS</button>
@@ -404,8 +414,12 @@ def write_index(
     config: dict[str, Any],
     store: dict[str, Any],
     path: Path | str | None = None,
+    cover_path: Path | str | None = None,
 ) -> Path:
     index_path = Path(path) if path else DEFAULT_INDEX_PATH
     index_path.parent.mkdir(parents=True, exist_ok=True)
-    index_path.write_text(build_index_html(config, store), encoding="utf-8")
+    index_path.write_text(
+        build_index_html(config, store, cover_path=cover_path),
+        encoding="utf-8",
+    )
     return index_path
