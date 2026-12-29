@@ -1,7 +1,8 @@
+import hashlib
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from scripts.config import load_config
+from scripts.config import cover_url, load_config
 from scripts.episodes import build_episode_record, load_episodes, sorted_episodes, upsert_episode
 from scripts.feed import ATOM_NS, ITUNES_NS, build_feed_xml, write_feed
 
@@ -48,7 +49,15 @@ def test_feed_xml_is_valid_podcast_rss():
     assert category.attrib["text"] == "Technology"
     image = channel.find(f"{{{ITUNES_NS}}}image")
     assert image is not None
-    assert image.attrib["href"] == "https://beckghub.github.io/commute-podcast/cover.png"
+    expected_cover = cover_url(config)
+    assert expected_cover.startswith("https://beckghub.github.io/commute-podcast/cover.png?v=")
+    assert image.attrib["href"] == expected_cover
+    rss_image = channel.find("image")
+    assert rss_image is not None
+    assert rss_image.findtext("url") == expected_cover
+    item_image = channel.find("item").find(f"{{{ITUNES_NS}}}image")
+    assert item_image is not None
+    assert item_image.attrib["href"] == expected_cover
 
     atom_link = channel.find(f"{{{ATOM_NS}}}link")
     assert atom_link is not None
@@ -190,6 +199,16 @@ def test_committed_empty_feed_is_well_formed():
     store = load_episodes(ROOT / "data" / "episodes.json")
     items = channel.findall("item")
     assert len(items) == len(store["episodes"])
+    expected_hash = hashlib.sha256((ROOT / "docs" / "cover.png").read_bytes()).hexdigest()[:8]
+    expected_cover = f"https://beckghub.github.io/commute-podcast/cover.png?v={expected_hash}"
+    image = channel.find(f"{{{ITUNES_NS}}}image")
+    assert image is not None
+    assert image.attrib["href"] == expected_cover
+    assert channel.find("image").findtext("url") == expected_cover
+    for item in items:
+        item_image = item.find(f"{{{ITUNES_NS}}}image")
+        assert item_image is not None
+        assert item_image.attrib["href"] == expected_cover
     expected_numbers = [
         str(episode["episode_number"])
         for episode in sorted_episodes(store, newest_first=True)

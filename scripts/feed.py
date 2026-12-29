@@ -60,7 +60,11 @@ def _atom(tag: str) -> str:
     return f"{{{ATOM_NS}}}{tag}"
 
 
-def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
+def build_feed_xml(
+    config: dict[str, Any],
+    store: dict[str, Any],
+    cover_path: Path | str | None = None,
+) -> str:
     ET.register_namespace("itunes", ITUNES_NS)
     ET.register_namespace("atom", ATOM_NS)
     ET.register_namespace("content", CONTENT_NS)
@@ -76,7 +80,7 @@ def build_feed_xml(config: dict[str, Any], store: dict[str, Any]) -> str:
     explicit = "true" if config.get("explicit") else "false"
     homepage = site_url(config)
     rss_url = feed_url(config)
-    image_url = cover_url(config)
+    image_url = cover_url(config, cover_path=cover_path)
 
     ET.SubElement(channel, "title").text = title
     ET.SubElement(channel, "link").text = homepage
@@ -148,8 +152,12 @@ def write_feed(
     config: dict[str, Any],
     store: dict[str, Any],
     path: Path | str | None = None,
+    cover_path: Path | str | None = None,
 ) -> Path:
     feed_path = Path(path) if path else DEFAULT_FEED_PATH
     feed_path.parent.mkdir(parents=True, exist_ok=True)
-    feed_path.write_text(build_feed_xml(config, store), encoding="utf-8")
+    feed_path.write_text(
+        build_feed_xml(config, store, cover_path=cover_path),
+        encoding="utf-8",
+    )
     return feed_path

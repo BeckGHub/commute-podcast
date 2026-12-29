@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from scripts.config import feed_url, site_url
+from scripts.config import cover_src, feed_url, site_url
 from scripts.episodes import resolve_episode_number, sorted_episodes
 from scripts.feed import parse_pub_date
 from scripts.textutil import excerpt, normalize_source_url
@@ -88,14 +88,18 @@ def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
     """
 
 
-def build_index_html(config: dict[str, Any], store: dict[str, Any]) -> str:
+def build_index_html(
+    config: dict[str, Any],
+    store: dict[str, Any],
+    cover_path: Path | str | None = None,
+) -> str:
     title = html.escape(str(config.get("title") or "Commute Podcast"))
     subtitle = html.escape(str(config.get("subtitle") or ""))
     description = html.escape(str(config.get("description") or ""))
     author = html.escape(str(config.get("author") or "Beck"))
     rss = html.escape(feed_url(config), quote=True)
     homepage = html.escape(site_url(config), quote=True)
-    cover = html.escape(str(config.get("cover_filename") or "cover.png"), quote=True)
+    cover = html.escape(cover_src(config, cover_path=cover_path), quote=True)
     episodes = sorted_episodes(store, newest_first=True)
 
     if episodes:
@@ -404,8 +408,12 @@ def write_index(
     config: dict[str, Any],
     store: dict[str, Any],
     path: Path | str | None = None,
+    cover_path: Path | str | None = None,
 ) -> Path:
     index_path = Path(path) if path else DEFAULT_INDEX_PATH
     index_path.parent.mkdir(parents=True, exist_ok=True)
-    index_path.write_text(build_index_html(config, store), encoding="utf-8")
+    index_path.write_text(
+        build_index_html(config, store, cover_path=cover_path),
+        encoding="utf-8",
+    )
     return index_path

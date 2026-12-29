@@ -44,8 +44,13 @@ def build_site(
             author=str(config.get("author") or "Beck"),
         )
 
-    write_feed(config, store, docs / str(config.get("feed_filename") or "feed.xml"))
-    write_index(config, store, docs / "index.html")
+    write_feed(
+        config,
+        store,
+        docs / str(config.get("feed_filename") or "feed.xml"),
+        cover_path=cover_path,
+    )
+    write_index(config, store, docs / "index.html", cover_path=cover_path)
 
 
 def main() -> None:

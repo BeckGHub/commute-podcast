@@ -1,6 +1,7 @@
+import hashlib
 from pathlib import Path
 
-from scripts.config import load_config
+from scripts.config import cover_src, load_config
 from scripts.episodes import build_episode_record, load_episodes, upsert_episode
 from scripts.site import build_index_html, write_index
 
@@ -37,6 +38,9 @@ def test_index_html_lists_episode_and_rss():
     assert "viewport" in html
     assert "第 1 集" in html
     assert "第 3 集" not in html
+    expected_src = cover_src(config)
+    assert expected_src.startswith("cover.png?v=")
+    assert f'<img src="{expected_src}"' in html
 
 
 def test_index_html_uses_episode_number_for_dispatch_and_issue_episodes():
@@ -124,6 +128,8 @@ def test_committed_index_html_exists_and_mentions_feed():
     assert "Commute Podcast" in html
     assert "https://beckghub.github.io/commute-podcast/feed.xml" in html
     assert "<audio" in html or "还没有节目" in html
+    expected_hash = hashlib.sha256((ROOT / "docs" / "cover.png").read_bytes()).hexdigest()[:8]
+    assert f'<img src="cover.png?v={expected_hash}"' in html
     store = load_episodes(ROOT / "data" / "episodes.json")
     episodes = store["episodes"]
     if episodes:
