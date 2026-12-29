@@ -108,6 +108,8 @@ def test_index_html_renders_source_url_link():
     assert 'rel="noopener noreferrer"' in html
     assert "<audio" in html
     assert "下载 MP3" in html
+    assert 'class="actions"' in html
+    assert html.index("<audio") < html.index("今天聊一篇文章。")
 
 
 def test_empty_index_html_has_placeholder():
@@ -135,6 +137,36 @@ def test_committed_index_html_exists_and_mentions_feed():
                 assert "原文链接" in html
                 assert f'href="{source_url}"' in html
                 assert 'rel="noopener noreferrer"' in html
+
+
+def test_index_html_uses_player_first_collapsible_transcript():
+    config = load_config()
+    store = {"episodes": []}
+    upsert_episode(
+        store,
+        build_episode_record(
+            episode_id="ep-2",
+            title="成熟度模型",
+            description="第一段开场。\n\n第二段继续展开，内容比较长，用来确认完整口播稿会按段落拆开。",
+            audio_url="https://example.com/ep-2.mp3",
+            file_size=1000,
+            duration="00:04:00",
+            duration_seconds=240,
+            guid="commute-podcast-ep-2",
+            pub_date="2026-12-29T08:00:00Z",
+            episode_number=1,
+        ),
+    )
+    html = build_index_html(config, store)
+    assert html.index("<h2>成熟度模型</h2>") < html.index("<audio")
+    assert html.index("<audio") < html.index('class="preview"')
+    assert "展开完整口播稿" in html
+    assert "<details class=\"transcript\">" in html
+    assert "<p>第一段开场。</p>" in html
+    assert "<p>第二段继续展开，内容比较长，用来确认完整口播稿会按段落拆开。</p>" in html
+    assert "color-scheme: dark" in html
+    assert "复制 RSS" in html
+    assert "-webkit-line-clamp: 2" in html
 
 
 def test_write_index(tmp_path: Path):
