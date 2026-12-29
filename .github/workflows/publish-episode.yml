@@ -1,0 +1,226 @@
+name: Publish episode
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 节目标题
+        required: true
+        type: string
+      script:
+        description: 口播稿（纯文本中文，可夹杂英文术语）
+        required: true
+        type: string
+      voice:
+        description: 可选，覆盖默认 edge-tts 音色，例如 zh-CN-XiaoxiaoNeural
+        required: false
+        type: string
+      rate:
+        description: 可选，覆盖默认语速，例如 +5%
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: commute-podcast-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'issues' &&
+        !contains(github.event.issue.labels.*.name, 'published') &&
+        (
+          (
+            github.event.action == 'opened' &&
+            (
+              contains(github.event.issue.labels.*.name, 'episode') ||
+              github.event.issue.user.login == github.repository_owner
+            )
+          ) ||
+          (
+            github.event.action == 'labeled' &&
+            github.event.label.name == 'episode'
+          )
+        )
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Skip if issue already published
+        id: published_check
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          LABELS="$(gh issue view "$ISSUE_NUMBER" --json labels --jq '.labels[].name')"
+          if printf '%s\n' "$LABELS" | grep -qx 'published'; then
+            echo "Issue #$ISSUE_NUMBER already has the published label; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.published_check.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system fonts and Python packages
+        if: steps.published_check.outputs.skip != 'true'
+        run: |
+          if [ ! -f docs/cover.png ]; then
+            sudo apt-get update
+            sudo apt-get install -y fonts-wqy-microhei
+          fi
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ensure podcast labels exist
+        if: github.event_name == 'issues' && steps.published_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create episode --color 1D76DB --description "Publish this issue as a podcast episode" --force
+          gh label create published --color 0E8A16 --description "Episode already published" --force
+
+      - name: Prepare episode inputs
+        if: steps.published_check.outputs.skip != 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          DISPATCH_TITLE: ${{ inputs.title }}
+          DISPATCH_SCRIPT: ${{ inputs.script }}
+          DISPATCH_VOICE: ${{ inputs.voice }}
+          DISPATCH_RATE: ${{ inputs.rate }}
+          PODCAST_VOICE: ${{ vars.PODCAST_VOICE }}
+          PODCAST_RATE: ${{ vars.PODCAST_RATE }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          event_name = os.environ.get("EVENT_NAME", "")
+          if event_name == "workflow_dispatch":
+              title = os.environ.get("DISPATCH_TITLE") or ""
+              script = os.environ.get("DISPATCH_SCRIPT") or ""
+              voice = os.environ.get("DISPATCH_VOICE") or ""
+              rate = os.environ.get("DISPATCH_RATE") or ""
+              issue_number = ""
+          else:
+              title = os.environ.get("ISSUE_TITLE") or ""
+              script = os.environ.get("ISSUE_BODY") or ""
+              voice = ""
+              rate = ""
+              issue_number = os.environ.get("ISSUE_NUMBER") or ""
+
+          Path("/tmp/episode-title.txt").write_text(title, encoding="utf-8")
+          Path("/tmp/episode-script.txt").write_text(script, encoding="utf-8")
+          Path("/tmp/episode-voice.txt").write_text(voice, encoding="utf-8")
+          Path("/tmp/episode-rate.txt").write_text(rate, encoding="utf-8")
+          Path("/tmp/episode-issue.txt").write_text(issue_number, encoding="utf-8")
+          PY
+
+      - name: Run pipeline tests
+        if: steps.published_check.outputs.skip != 'true'
+        run: pytest -q
+
+      - name: Synthesize MP3
+        if: steps.published_check.outputs.skip != 'true'
+        env:
+          PODCAST_VOICE: ${{ vars.PODCAST_VOICE }}
+          PODCAST_RATE: ${{ vars.PODCAST_RATE }}
+        run: |
+          TITLE="$(cat /tmp/episode-title.txt)"
+          VOICE="$(cat /tmp/episode-voice.txt)"
+          RATE="$(cat /tmp/episode-rate.txt)"
+          ISSUE_NUMBER="$(cat /tmp/episode-issue.txt)"
+          ARGS=(
+            --title "$TITLE"
+            --script-file /tmp/episode-script.txt
+            --output /tmp/episode.mp3
+            --result-json /tmp/episode-result.json
+          )
+          if [ -n "$ISSUE_NUMBER" ]; then
+            ARGS+=(--issue-number "$ISSUE_NUMBER")
+          fi
+          if [ -n "$VOICE" ]; then
+            ARGS+=(--voice "$VOICE")
+          fi
+          if [ -n "$RATE" ]; then
+            ARGS+=(--rate "$RATE")
+          fi
+          python scripts/publish_episode.py "${ARGS[@]}"
+
+      - name: Upload MP3 to GitHub Release
+        if: steps.published_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="$(python -c "import json; print(json.load(open('/tmp/episode-result.json'))['release_tag'])")"
+          FILENAME="$(python -c "import json; print(json.load(open('/tmp/episode-result.json'))['filename'])")"
+          TITLE="$(python -c "import json; print(json.load(open('/tmp/episode-result.json'))['title'])")"
+          DURATION="$(python -c "import json; print(json.load(open('/tmp/episode-result.json'))['duration'])")"
+          cp /tmp/episode.mp3 "/tmp/${FILENAME}"
+          NOTES="通勤播客自动发布。时长 ${DURATION}。"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "/tmp/${FILENAME}" --clobber
+          else
+            gh release create "$TAG" "/tmp/${FILENAME}" --title "$TITLE" --notes "$NOTES"
+          fi
+          AUDIO_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${FILENAME}"
+          echo "$AUDIO_URL" > /tmp/episode-audio-url.txt
+          echo "Uploaded $AUDIO_URL"
+
+      - name: Update episode metadata, RSS, and homepage
+        if: steps.published_check.outputs.skip != 'true'
+        run: |
+          AUDIO_URL="$(cat /tmp/episode-audio-url.txt)"
+          python scripts/record_episode.py \
+            --result-json /tmp/episode-result.json \
+            --audio-url "$AUDIO_URL"
+
+      - name: Commit site updates to main
+        if: steps.published_check.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/episodes.json docs/feed.xml docs/index.html docs/cover.png
+          if git diff --cached --quiet; then
+            echo "No site changes to commit"
+          else
+            TITLE="$(python -c "import json; print(json.load(open('/tmp/episode-result.json'))['title'])")"
+            git commit -m "Publish episode: ${TITLE}"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Comment, label, and close the issue
+        if: github.event_name == 'issues' && steps.published_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          AUDIO_URL="$(cat /tmp/episode-audio-url.txt)"
+          DURATION="$(python -c "import json; print(json.load(open('/tmp/episode-result.json'))['duration'])")"
+          FEED_URL="https://beckghub.github.io/commute-podcast/feed.xml"
+          BODY="$(printf '本集已发布。\n\n- MP3：%s\n- RSS：%s\n- 时长：%s\n' "$AUDIO_URL" "$FEED_URL" "$DURATION")"
+          gh issue comment "$ISSUE_NUMBER" --body "$BODY"
+          gh issue edit "$ISSUE_NUMBER" --add-label published
+          gh issue close "$ISSUE_NUMBER"
