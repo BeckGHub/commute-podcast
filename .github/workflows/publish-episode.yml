@@ -38,8 +38,17 @@ jobs:
         github.event_name == 'issues' &&
         !contains(github.event.issue.labels.*.name, 'published') &&
         (
-          contains(github.event.issue.labels.*.name, 'episode') ||
-          github.event.issue.user.login == github.repository_owner
+          (
+            github.event.action == 'opened' &&
+            (
+              contains(github.event.issue.labels.*.name, 'episode') ||
+              github.event.issue.user.login == github.repository_owner
+            )
+          ) ||
+          (
+            github.event.action == 'labeled' &&
+            github.event.label.name == 'episode'
+          )
         )
       )
     runs-on: ubuntu-latest
@@ -50,20 +59,39 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Skip if issue already published
+        id: published_check
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          LABELS="$(gh issue view "$ISSUE_NUMBER" --json labels --jq '.labels[].name')"
+          if printf '%s\n' "$LABELS" | grep -qx 'published'; then
+            echo "Issue #$ISSUE_NUMBER already has the published label; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Python
+        if: steps.published_check.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install system fonts and Python packages
+        if: steps.published_check.outputs.skip != 'true'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-wqy-microhei
+          if [ ! -f docs/cover.png ]; then
+            sudo apt-get update
+            sudo apt-get install -y fonts-wqy-microhei
+          fi
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Ensure podcast labels exist
-        if: github.event_name == 'issues'
+        if: github.event_name == 'issues' && steps.published_check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -71,6 +99,7 @@ jobs:
           gh label create published --color 0E8A16 --description "Episode already published" --force
 
       - name: Prepare episode inputs
+        if: steps.published_check.outputs.skip != 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
@@ -109,9 +138,11 @@ jobs:
           PY
 
       - name: Run pipeline tests
+        if: steps.published_check.outputs.skip != 'true'
         run: pytest -q
 
       - name: Synthesize MP3
+        if: steps.published_check.outputs.skip != 'true'
         env:
           PODCAST_VOICE: ${{ vars.PODCAST_VOICE }}
           PODCAST_RATE: ${{ vars.PODCAST_RATE }}
@@ -138,6 +169,7 @@ jobs:
           python scripts/publish_episode.py "${ARGS[@]}"
 
       - name: Upload MP3 to GitHub Release
+        if: steps.published_check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -157,6 +189,7 @@ jobs:
           echo "Uploaded $AUDIO_URL"
 
       - name: Update episode metadata, RSS, and homepage
+        if: steps.published_check.outputs.skip != 'true'
         run: |
           AUDIO_URL="$(cat /tmp/episode-audio-url.txt)"
           python scripts/record_episode.py \
@@ -164,6 +197,7 @@ jobs:
             --audio-url "$AUDIO_URL"
 
       - name: Commit site updates to main
+        if: steps.published_check.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -178,7 +212,7 @@ jobs:
           fi
 
       - name: Comment, label, and close the issue
-        if: github.event_name == 'issues'
+        if: github.event_name == 'issues' && steps.published_check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
