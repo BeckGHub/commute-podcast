@@ -16,7 +16,7 @@ def _sample_store():
         build_episode_record(
             episode_id="ep-1",
             title="把通勤变成输入",
-            description="今天聊为什么要把口播稿做成播客。",
+            description="今天聊为什么要把文稿做成播客。",
             audio_url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-1/ep-1.mp3",
             file_size=456789,
             duration="00:03:21",
@@ -41,6 +41,9 @@ def test_feed_xml_is_valid_podcast_rss():
     assert channel is not None
     assert channel.findtext("title") == config["title"]
     assert channel.findtext("title") == "Commute Podcast"
+    assert channel.findtext("description") == "Commute Podcast"
+    assert channel.findtext(f"{{{ITUNES_NS}}}summary") == "Commute Podcast"
+    assert "Beck 的个人中文通勤播客。" not in xml_text
     assert channel.findtext("language") == "zh-cn"
     assert channel.findtext(f"{{{ITUNES_NS}}}author") == "Beck"
     assert channel.findtext(f"{{{ITUNES_NS}}}explicit") == "false"
@@ -195,6 +198,10 @@ def test_committed_empty_feed_is_well_formed():
     channel = root.find("channel")
     assert channel.findtext("title") == load_config()["title"]
     assert channel.findtext("title") == "Commute Podcast"
+    assert channel.findtext("description") == "Commute Podcast"
+    assert channel.findtext(f"{{{ITUNES_NS}}}summary") == "Commute Podcast"
+    feed_text = feed_path.read_text(encoding="utf-8")
+    assert "Beck 的个人中文通勤播客。" not in feed_text
     assert channel.find(f"{{{ATOM_NS}}}link") is not None
     store = load_episodes(ROOT / "data" / "episodes.json")
     items = channel.findall("item")
@@ -220,6 +227,16 @@ def test_committed_empty_feed_is_well_formed():
             assert item.findtext("link") == source_url
             assert f"原文链接：{source_url}" in (item.findtext("description") or "")
             assert f"原文链接：{source_url}" in (item.findtext(f"{{{ITUNES_NS}}}summary") or "")
+
+
+def test_feed_falls_back_to_title_when_description_is_blank():
+    config = load_config()
+    config["description"] = "   "
+    xml_text = build_feed_xml(config, {"episodes": []})
+    channel = ET.fromstring(xml_text).find("channel")
+    assert channel.findtext("description") == "Commute Podcast"
+    assert channel.findtext(f"{{{ITUNES_NS}}}summary") == "Commute Podcast"
+    assert "Beck 的个人中文通勤播客。" not in xml_text
 
 
 def test_write_feed_roundtrip(tmp_path: Path):

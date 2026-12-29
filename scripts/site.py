@@ -60,7 +60,7 @@ def _episode_card(episode: dict[str, Any], store: dict[str, Any]) -> str:
     if transcript:
         transcript_block = f"""
         <details class="transcript">
-          <summary>展开完整口播稿</summary>
+          <summary>展开完整文稿</summary>
           <div class="transcript-body">
 {transcript}
           </div>
@@ -93,9 +93,15 @@ def build_index_html(
     store: dict[str, Any],
     cover_path: Path | str | None = None,
 ) -> str:
-    title = html.escape(str(config.get("title") or "Commute Podcast"))
+    raw_title = str(config.get("title") or "Commute Podcast")
+    raw_description = str(config.get("description") or "").strip()
+    title = html.escape(raw_title)
     subtitle = html.escape(str(config.get("subtitle") or ""))
-    description = html.escape(str(config.get("description") or ""))
+    description = html.escape(raw_description)
+    meta_description = html.escape(raw_description or raw_title)
+    description_block = (
+        f'<p class="subtitle">{description}</p>' if raw_description else ""
+    )
     author = html.escape(str(config.get("author") or "Beck"))
     rss = html.escape(feed_url(config), quote=True)
     homepage = html.escape(site_url(config), quote=True)
@@ -108,7 +114,7 @@ def build_index_html(
         listing = """
       <article class="episode empty">
         <h2>还没有节目</h2>
-        <p>在仓库里新建 Issue 并贴上口播稿，或给 Issue 加上 <code>episode</code> 标签，工作流会自动合成音频并更新这一页。</p>
+        <p>在仓库里新建 Issue 并贴上文稿，或给 Issue 加上 <code>episode</code> 标签，工作流会自动合成音频并更新这一页。</p>
       </article>
         """
 
@@ -118,7 +124,7 @@ def build_index_html(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
-  <meta name="description" content="{description}">
+  <meta name="description" content="{meta_description}">
   <link rel="alternate" type="application/rss+xml" title="{title}" href="{rss}">
   <link rel="icon" href="{cover}">
   <style>
@@ -362,7 +368,7 @@ def build_index_html(
         <h1>{title}</h1>
         <p class="subtitle">{subtitle}</p>
         <p class="byline">作者 {author}</p>
-        <p class="subtitle">{description}</p>
+        {description_block}
         <div class="subscribe">
           <a href="{rss}">订阅 RSS</a>
           <button type="button" class="copy-rss" data-rss="{rss}">复制 RSS</button>

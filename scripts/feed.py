@@ -73,7 +73,7 @@ def build_feed_xml(
     channel = ET.SubElement(rss, "channel")
 
     title = str(config.get("title") or "Commute Podcast")
-    description = str(config.get("description") or title)
+    description = str(config.get("description") or "").strip() or title
     author = str(config.get("author") or "Beck")
     language = str(config.get("language") or "zh-cn")
     category = str(config.get("category") or "Technology")
