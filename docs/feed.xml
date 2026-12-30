@@ -6,7 +6,7 @@
     <description>Commute Podcast</description>
     <language>zh-cn</language>
     <copyright>© Beck</copyright>
-    <lastBuildDate>Wed, 30 Dec 2026 12:38:51 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 12:58:22 +0000</lastBuildDate>
     <generator>commute-podcast</generator>
     <atom:link href="https://beckghub.github.io/commute-podcast/feed.xml" rel="self" type="application/rss+xml" />
     <itunes:author>Beck</itunes:author>
@@ -24,6 +24,72 @@
       <title>Commute Podcast</title>
       <link>https://beckghub.github.io/commute-podcast/</link>
     </image>
+    <item>
+      <title>AI 账单和速度到底怎么算？聊透 Token、计费结构与流式输出</title>
+      <description>用 AI 工具或者自己接大模型 API 时，账单和速度往往让人摸不着头脑：明明只问了一句很短的话，怎么扣费突然高了一截？或者明明模型不算笨，为什么回答出来要等半天？
+
+要把这笔账算明白，先得搞懂大模型世界里的基本计量单位，Token。在 Grok Learn 的 AI Foundations 这一节里，把用量、计费和流式输出背后的逻辑讲得特别透彻。
+
+模型看文本的方式跟人完全不一样，它不是按单词或者按中文字来算的，而是把文本拆成一个个小片段，叫 Token。一个短英文单词可能正好是一个 Token，长一点的单词会被拆成好几个，甚至连空格、标点符号也会占 Token。
+
+所以不管算钱还是算速度，单位全都是 Token。计费是按每百万个 Token 多少钱来算，而大家常说的模型快不快，衡量标准就是每秒能吐出多少个 Token。
+
+搞懂了单位，再看一次请求的开销。每次你给模型发消息，账单其实分成两个桶：输入 Token 和输出 Token。
+
+输入 Token 远不止你刚打进去的那一句话，它还包括之前整段聊天历史、你贴进去的代码文件，以及 Agent 调用工具返回的所有结果。输出 Token 则是模型新生成并回复给你的内容。
+
+这里有一个特别容易踩的成本坑：让模型生成新内容消耗的算力，比它阅读输入内容大得多，所以输出 Token 的单价通常是输入 Token 的好几倍。很多时候账单突然暴涨，无非是两个原因，要么每次对话都把一大堆无关文件反复塞进去，要么没控制输出长度，让模型洋洋洒洒写了一篇长文。
+
+放在咱们日常做 Salesforce 开发里很有体感。比如排查一个线上报错，如果你把几万行的 Apex Debug Log 原封不动贴进对话框，或者把整个项目的元数据一股脑丢给模型，输入 Token 瞬间就爆了。更聪明的做法是先只截取报错前后的关键堆栈和相关类；不需要长篇大论的时候，顺手告诉模型简短回答、只给改动片段，既省钱又省眼。
+
+再聊聊为什么聊天窗口里的回答总是像打字机一样一个字一个字往外蹦。
+
+因为模型底层本来就是逐个生成 Token 的，每吐出一个新 Token，就拿它去预测下一个。这种边生成边传回来的机制叫流式输出，Streaming。它不只是为了界面好看，更实用的是让你在回答还没写完之前就能先看开头。一旦发现模型理解错了方向，或者开始绕弯子，根本不用干等它把整段写完，直接点停止打断重来，既省时间又省后面的输出费用。
+
+另外，现在的 AI 工具和 API 平台也会在底层帮你省 Token，最常见的一招就是前缀缓存，Prompt Caching。如果你的系统提示词、项目规范或者固定背景在连续多轮对话里都没变，平台会把前面重复的部分缓存下来，后面几轮就不用按全价重复付钱。
+
+从架构设计角度看，这也顺带给了咱们一个很实用的优化习惯：以后自己在业务系统里封装大模型接口，把固定不变的指令和规范放在 Prompt 最前面，把每次都会变的用户输入和动态数据放到最后面，缓存命中率一上去，响应速度和成本都能肉眼可见地降下来。
+
+摸清了 Token 怎么算、钱花在哪、流式和缓存怎么省成本，下一步最关键的就是：到底该把哪些信息塞进请求里才最划算、最有效，也就是上下文管理，这个咱们下一集接着聊。
+
+原文链接：https://learn.grok.com/learn/course/ai-foundations/topics/how-usage-is-measured?page=1</description>
+      <link>https://learn.grok.com/learn/course/ai-foundations/topics/how-usage-is-measured?page=1</link>
+      <enclosure url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-8/ep-8.mp3" length="1327824" type="audio/mpeg" />
+      <guid isPermaLink="false">commute-podcast-ep-8</guid>
+      <pubDate>Wed, 30 Dec 2026 12:58:22 +0000</pubDate>
+      <itunes:author>Beck</itunes:author>
+      <itunes:summary>用 AI 工具或者自己接大模型 API 时，账单和速度往往让人摸不着头脑：明明只问了一句很短的话，怎么扣费突然高了一截？或者明明模型不算笨，为什么回答出来要等半天？
+
+要把这笔账算明白，先得搞懂大模型世界里的基本计量单位，Token。在 Grok Learn 的 AI Foundations 这一节里，把用量、计费和流式输出背后的逻辑讲得特别透彻。
+
+模型看文本的方式跟人完全不一样，它不是按单词或者按中文字来算的，而是把文本拆成一个个小片段，叫 Token。一个短英文单词可能正好是一个 Token，长一点的单词会被拆成好几个，甚至连空格、标点符号也会占 Token。
+
+所以不管算钱还是算速度，单位全都是 Token。计费是按每百万个 Token 多少钱来算，而大家常说的模型快不快，衡量标准就是每秒能吐出多少个 Token。
+
+搞懂了单位，再看一次请求的开销。每次你给模型发消息，账单其实分成两个桶：输入 Token 和输出 Token。
+
+输入 Token 远不止你刚打进去的那一句话，它还包括之前整段聊天历史、你贴进去的代码文件，以及 Agent 调用工具返回的所有结果。输出 Token 则是模型新生成并回复给你的内容。
+
+这里有一个特别容易踩的成本坑：让模型生成新内容消耗的算力，比它阅读输入内容大得多，所以输出 Token 的单价通常是输入 Token 的好几倍。很多时候账单突然暴涨，无非是两个原因，要么每次对话都把一大堆无关文件反复塞进去，要么没控制输出长度，让模型洋洋洒洒写了一篇长文。
+
+放在咱们日常做 Salesforce 开发里很有体感。比如排查一个线上报错，如果你把几万行的 Apex Debug Log 原封不动贴进对话框，或者把整个项目的元数据一股脑丢给模型，输入 Token 瞬间就爆了。更聪明的做法是先只截取报错前后的关键堆栈和相关类；不需要长篇大论的时候，顺手告诉模型简短回答、只给改动片段，既省钱又省眼。
+
+再聊聊为什么聊天窗口里的回答总是像打字机一样一个字一个字往外蹦。
+
+因为模型底层本来就是逐个生成 Token 的，每吐出一个新 Token，就拿它去预测下一个。这种边生成边传回来的机制叫流式输出，Streaming。它不只是为了界面好看，更实用的是让你在回答还没写完之前就能先看开头。一旦发现模型理解错了方向，或者开始绕弯子，根本不用干等它把整段写完，直接点停止打断重来，既省时间又省后面的输出费用。
+
+另外，现在的 AI 工具和 API 平台也会在底层帮你省 Token，最常见的一招就是前缀缓存，Prompt Caching。如果你的系统提示词、项目规范或者固定背景在连续多轮对话里都没变，平台会把前面重复的部分缓存下来，后面几轮就不用按全价重复付钱。
+
+从架构设计角度看，这也顺带给了咱们一个很实用的优化习惯：以后自己在业务系统里封装大模型接口，把固定不变的指令和规范放在 Prompt 最前面，把每次都会变的用户输入和动态数据放到最后面，缓存命中率一上去，响应速度和成本都能肉眼可见地降下来。
+
+摸清了 Token 怎么算、钱花在哪、流式和缓存怎么省成本，下一步最关键的就是：到底该把哪些信息塞进请求里才最划算、最有效，也就是上下文管理，这个咱们下一集接着聊。
+
+原文链接：https://learn.grok.com/learn/course/ai-foundations/topics/how-usage-is-measured?page=1</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:duration>00:03:41</itunes:duration>
+      <itunes:image href="https://beckghub.github.io/commute-podcast/cover.png?v=84fd746e" />
+      <itunes:episode>5</itunes:episode>
+    </item>
     <item>
       <title>AI 一本正经编代码怎么办？看懂模型幻觉与三大避坑习惯</title>
       <description>用 AI 写代码最让人抓狂的瞬间，往往不是它直接报错，而是它一脸笃定地给你写了一段看着特别像回事的代码，结果一编译，这个方法压根不存在。
