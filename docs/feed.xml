@@ -6,7 +6,7 @@
     <description>Commute Podcast</description>
     <language>zh-cn</language>
     <copyright>© Beck</copyright>
-    <lastBuildDate>Wed, 30 Dec 2026 14:03:16 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 14:20:40 +0000</lastBuildDate>
     <generator>commute-podcast</generator>
     <atom:link href="https://beckghub.github.io/commute-podcast/feed.xml" rel="self" type="application/rss+xml" />
     <itunes:author>Beck</itunes:author>
@@ -24,6 +24,60 @@
       <title>Commute Podcast</title>
       <link>https://beckghub.github.io/commute-podcast/</link>
     </image>
+    <item>
+      <title>Agent 到底是什么？拆透“循环调用工具”的底层逻辑与人机分工</title>
+      <description>这两年到处都在喊 Agent，听起来好像特别高深，其实把它拆开看，底层原理简单到一句话就能说透：Agent 就是把工具放进一个循环里。
+
+接上上一集的工具调用，Grok Learn 的 AI Foundations 这一节直接把 Agent 的面纱掀开了。普通聊天是一问一答，一个回合就结束；而 Agent 是由应用程序驱动的一连串自动回合：先看清目标，选一个工具去执行，观察返回结果，再自己决定下一步该干什么，一直循环到任务完成，或者卡住需要你拍板为止。
+
+一旦从单轮问答切到 Agent 循环，咱们工程师的工作方式其实发生了很大变化，核心就是抓两头、放中间。
+
+最前面那一头归你：把目标定清楚、约束条件划出来、什么叫做好了的标准说死。中间繁琐的执行过程交给 Agent：它自己去搜代码库找文件、改代码、跑测试，报错了再自己读日志接着修，不用你一步一推。
+
+最后面那一头还是归你，也就是验收结果。这里有一个特别值钱的经验：验收的时候，别光听 Agent 自己总结说我已经修好了、测试全过了。真正靠谱的证据，是实打实的代码 Diff、跑出来的测试结果，或者页面渲染后的真实截图。它口头说得再漂亮，也不如亲眼看一眼 Diff 干不干净来得踏实。
+
+那日常干活里，到底哪些任务适合直接丢给 Agent，哪些必须攥在自己手里？判断标准其实就一句话：有没有清晰的验证手段。
+
+凡是有明确客观验收标准的活，都非常适合交给 Agent 去跑循环。比如一个已经写了复现测试的 Bug，测试从红变绿就是铁证；比如跨几十个文件做批量重命名或者接口迁移，编译通过、全局搜索无残留就能验；再比如照着设计稿还原前端页面，截图一对比就知道像不像。
+
+放到咱们 Salesforce 开发场景里，这种活一抓一大把。像给一段老 Apex 代码做批量化重构，前提是手里有扎实的单元测试兜底；或者在项目里统一调整某个自定义字段的引用、照着原型图搭一个 LWC 组件，Agent 自己改完跑完测试再把 Diff 交给你看，效率高得惊人。
+
+反过来，有三类事情千万别直接撒手：一是依赖审美和产品品味的取舍，二是涉及敏感隐私和客户核心数据的操作，三是那些一旦做出去就收不回来的外部承诺，比如最终定型的多年度数据模型架构、发给客户的正式邮件，或者直接往生产环境部署发布。这类事可以让 Agent 帮你起草几个备选方案，但拍板签字的必须是你。
+
+回头串一下这几集：从模型的概率本质和幻觉，到 Token 计费、上下文管理、工具调用，再到今天的 Agent 循环，整套现代 AI 工程的底层拼图其实已经齐了。看清了这些机制，以后不管市面上冒出什么新 Agent 框架，你一眼就能看穿它在干什么、该怎么用得稳。
+
+原文链接：https://learn.grok.com/learn/course/ai-foundations/topics/tools-in-a-loop?page=1</description>
+      <link>https://learn.grok.com/learn/course/ai-foundations/topics/tools-in-a-loop?page=1</link>
+      <enclosure url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-11/ep-11.mp3" length="1115712" type="audio/mpeg" />
+      <guid isPermaLink="false">commute-podcast-ep-11</guid>
+      <pubDate>Wed, 30 Dec 2026 14:20:40 +0000</pubDate>
+      <itunes:author>Beck</itunes:author>
+      <itunes:summary>这两年到处都在喊 Agent，听起来好像特别高深，其实把它拆开看，底层原理简单到一句话就能说透：Agent 就是把工具放进一个循环里。
+
+接上上一集的工具调用，Grok Learn 的 AI Foundations 这一节直接把 Agent 的面纱掀开了。普通聊天是一问一答，一个回合就结束；而 Agent 是由应用程序驱动的一连串自动回合：先看清目标，选一个工具去执行，观察返回结果，再自己决定下一步该干什么，一直循环到任务完成，或者卡住需要你拍板为止。
+
+一旦从单轮问答切到 Agent 循环，咱们工程师的工作方式其实发生了很大变化，核心就是抓两头、放中间。
+
+最前面那一头归你：把目标定清楚、约束条件划出来、什么叫做好了的标准说死。中间繁琐的执行过程交给 Agent：它自己去搜代码库找文件、改代码、跑测试，报错了再自己读日志接着修，不用你一步一推。
+
+最后面那一头还是归你，也就是验收结果。这里有一个特别值钱的经验：验收的时候，别光听 Agent 自己总结说我已经修好了、测试全过了。真正靠谱的证据，是实打实的代码 Diff、跑出来的测试结果，或者页面渲染后的真实截图。它口头说得再漂亮，也不如亲眼看一眼 Diff 干不干净来得踏实。
+
+那日常干活里，到底哪些任务适合直接丢给 Agent，哪些必须攥在自己手里？判断标准其实就一句话：有没有清晰的验证手段。
+
+凡是有明确客观验收标准的活，都非常适合交给 Agent 去跑循环。比如一个已经写了复现测试的 Bug，测试从红变绿就是铁证；比如跨几十个文件做批量重命名或者接口迁移，编译通过、全局搜索无残留就能验；再比如照着设计稿还原前端页面，截图一对比就知道像不像。
+
+放到咱们 Salesforce 开发场景里，这种活一抓一大把。像给一段老 Apex 代码做批量化重构，前提是手里有扎实的单元测试兜底；或者在项目里统一调整某个自定义字段的引用、照着原型图搭一个 LWC 组件，Agent 自己改完跑完测试再把 Diff 交给你看，效率高得惊人。
+
+反过来，有三类事情千万别直接撒手：一是依赖审美和产品品味的取舍，二是涉及敏感隐私和客户核心数据的操作，三是那些一旦做出去就收不回来的外部承诺，比如最终定型的多年度数据模型架构、发给客户的正式邮件，或者直接往生产环境部署发布。这类事可以让 Agent 帮你起草几个备选方案，但拍板签字的必须是你。
+
+回头串一下这几集：从模型的概率本质和幻觉，到 Token 计费、上下文管理、工具调用，再到今天的 Agent 循环，整套现代 AI 工程的底层拼图其实已经齐了。看清了这些机制，以后不管市面上冒出什么新 Agent 框架，你一眼就能看穿它在干什么、该怎么用得稳。
+
+原文链接：https://learn.grok.com/learn/course/ai-foundations/topics/tools-in-a-loop?page=1</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:duration>00:03:06</itunes:duration>
+      <itunes:image href="https://beckghub.github.io/commute-podcast/cover.png?v=84fd746e" />
+      <itunes:episode>8</itunes:episode>
+    </item>
     <item>
       <title>AI 是怎么动手的？聊透工具调用、设计原则与 MCP 通用插座</title>
       <description>上一集咱们聊到，上下文就是模型的工作记忆，之前靠咱们手动挑文件、贴代码喂给它。那怎么让 AI 从一个只会嘴上给建议的聊天框，变成能自己查代码、跑命令、调接口的实干派？靠的就是工具调用，Tool Calling。
