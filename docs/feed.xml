@@ -6,7 +6,7 @@
     <description>Commute Podcast</description>
     <language>zh-cn</language>
     <copyright>© Beck</copyright>
-    <lastBuildDate>Wed, 30 Dec 2026 13:28:37 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 14:03:16 +0000</lastBuildDate>
     <generator>commute-podcast</generator>
     <atom:link href="https://beckghub.github.io/commute-podcast/feed.xml" rel="self" type="application/rss+xml" />
     <itunes:author>Beck</itunes:author>
@@ -24,6 +24,60 @@
       <title>Commute Podcast</title>
       <link>https://beckghub.github.io/commute-podcast/</link>
     </image>
+    <item>
+      <title>AI 是怎么动手的？聊透工具调用、设计原则与 MCP 通用插座</title>
+      <description>上一集咱们聊到，上下文就是模型的工作记忆，之前靠咱们手动挑文件、贴代码喂给它。那怎么让 AI 从一个只会嘴上给建议的聊天框，变成能自己查代码、跑命令、调接口的实干派？靠的就是工具调用，Tool Calling。
+
+Grok Learn 的 AI Foundations 这一节把这件事拆得特别清楚，先打破一个最常见的误解：大模型从来不会自己去执行任何工具。
+
+所谓的工具，其实是外层应用程序暴露出来的一组能力，比如搜网页、读文件、跑终端命令或者查数据库。模型要干活的时候，它做的只是输出一段结构化请求，告诉应用程序我想调用哪个工具、传什么参数。真正去校验参数、执行操作、拿回结果的，永远是应用程序本身。
+
+这个边界在工程和架构上太重要了。模型只负责做决策，判断当下该用哪个工具；应用程序负责真正动手，同时也牢牢握住安全闸门。放到咱们 Salesforce 生态里特别好理解，做 Agentforce 的时候，不管你暴露的是 Invocable Apex 还是 Flow Action，模型永远只是发出调用意图，底层真正的执行、Sharing Rules 权限校验、字段级安全检查和事务回滚，全都是平台和应用层在把关，绝对不能把安全寄托在模型听不听话上。
+
+那应用程序怎么把一个工具介绍给模型？靠的是工具定义，核心就三样东西：工具名称、一段说清楚什么时候该用它的描述，以及参数清单，通常用 JSON Schema 写明哪些字段必填、每个字段是什么类型。
+
+对话进行时，模型会从上下文里提取信息填好参数；应用校验通过后执行工具，再把返回结果塞回上下文清单里，交给模型继续生成下一步回复。所以你在设计企业里的 AI Action 时，别光盯着代码逻辑，工具描述写得清不清楚、参数结构干不干净，往往直接决定了模型会不会挑错工具。
+
+不过工具调用也有一个实打实的代价：每一次工具返回的结果，全都会变成新的上下文 Token。
+
+如果一个工具动不动就吐出一整个几千行的文件、一堆杂乱的搜索结果，或者在 Salesforce 里写了个不带限制的 SOQL 查询，把几百个字段全倒进上下文里，不仅账单蹭蹭往上涨，更糟的是这些噪音会直接把前面真正重要的对话挤出工作记忆。所以好的工具设计有一个黄金原则：永远只返回最小、最有用的结果，能筛选就筛选，能精简字段就别全量返回。
+
+最后还有一个正在改变行业协作方式的趋势：通用插座。既然各家产品都在用类似的方式定义工具，大家就不想每换一个模型就重新写一遍对接代码。现在越来越普及的 Model Context Protocol，也就是 MCP，干的就是这个活——把工具协议标准化，一份工具定义写好，不同的模型和不同的 AI 客户端插上就能直接复用。
+
+搞懂了上下文怎么装、工具怎么调，当模型开始自己根据结果连续多步调用工具、直到把整件事办完，它就真正跨进了 Agent 的门槛。咱们下一集接着往下聊。
+
+原文链接：https://learn.grok.com/learn/course/ai-foundations/topics/letting-the-model-act?page=1</description>
+      <link>https://learn.grok.com/learn/course/ai-foundations/topics/letting-the-model-act?page=1</link>
+      <enclosure url="https://github.com/BeckGHub/commute-podcast/releases/download/ep-10/ep-10.mp3" length="1201248" type="audio/mpeg" />
+      <guid isPermaLink="false">commute-podcast-ep-10</guid>
+      <pubDate>Wed, 30 Dec 2026 14:03:16 +0000</pubDate>
+      <itunes:author>Beck</itunes:author>
+      <itunes:summary>上一集咱们聊到，上下文就是模型的工作记忆，之前靠咱们手动挑文件、贴代码喂给它。那怎么让 AI 从一个只会嘴上给建议的聊天框，变成能自己查代码、跑命令、调接口的实干派？靠的就是工具调用，Tool Calling。
+
+Grok Learn 的 AI Foundations 这一节把这件事拆得特别清楚，先打破一个最常见的误解：大模型从来不会自己去执行任何工具。
+
+所谓的工具，其实是外层应用程序暴露出来的一组能力，比如搜网页、读文件、跑终端命令或者查数据库。模型要干活的时候，它做的只是输出一段结构化请求，告诉应用程序我想调用哪个工具、传什么参数。真正去校验参数、执行操作、拿回结果的，永远是应用程序本身。
+
+这个边界在工程和架构上太重要了。模型只负责做决策，判断当下该用哪个工具；应用程序负责真正动手，同时也牢牢握住安全闸门。放到咱们 Salesforce 生态里特别好理解，做 Agentforce 的时候，不管你暴露的是 Invocable Apex 还是 Flow Action，模型永远只是发出调用意图，底层真正的执行、Sharing Rules 权限校验、字段级安全检查和事务回滚，全都是平台和应用层在把关，绝对不能把安全寄托在模型听不听话上。
+
+那应用程序怎么把一个工具介绍给模型？靠的是工具定义，核心就三样东西：工具名称、一段说清楚什么时候该用它的描述，以及参数清单，通常用 JSON Schema 写明哪些字段必填、每个字段是什么类型。
+
+对话进行时，模型会从上下文里提取信息填好参数；应用校验通过后执行工具，再把返回结果塞回上下文清单里，交给模型继续生成下一步回复。所以你在设计企业里的 AI Action 时，别光盯着代码逻辑，工具描述写得清不清楚、参数结构干不干净，往往直接决定了模型会不会挑错工具。
+
+不过工具调用也有一个实打实的代价：每一次工具返回的结果，全都会变成新的上下文 Token。
+
+如果一个工具动不动就吐出一整个几千行的文件、一堆杂乱的搜索结果，或者在 Salesforce 里写了个不带限制的 SOQL 查询，把几百个字段全倒进上下文里，不仅账单蹭蹭往上涨，更糟的是这些噪音会直接把前面真正重要的对话挤出工作记忆。所以好的工具设计有一个黄金原则：永远只返回最小、最有用的结果，能筛选就筛选，能精简字段就别全量返回。
+
+最后还有一个正在改变行业协作方式的趋势：通用插座。既然各家产品都在用类似的方式定义工具，大家就不想每换一个模型就重新写一遍对接代码。现在越来越普及的 Model Context Protocol，也就是 MCP，干的就是这个活——把工具协议标准化，一份工具定义写好，不同的模型和不同的 AI 客户端插上就能直接复用。
+
+搞懂了上下文怎么装、工具怎么调，当模型开始自己根据结果连续多步调用工具、直到把整件事办完，它就真正跨进了 Agent 的门槛。咱们下一集接着往下聊。
+
+原文链接：https://learn.grok.com/learn/course/ai-foundations/topics/letting-the-model-act?page=1</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:duration>00:03:20</itunes:duration>
+      <itunes:image href="https://beckghub.github.io/commute-podcast/cover.png?v=84fd746e" />
+      <itunes:episode>7</itunes:episode>
+    </item>
     <item>
       <title>别再死磕提示词了：决定 AI 产出上限的，其实是上下文管理</title>
       <description>很多人用 AI 写代码效果不理想，第一反应都是去改提示词，纠结这一句话怎么换个更高级的表达。其实把句子写得更漂亮确实有点用，但真正决定产出上限的，从来不是你措辞有多华丽，而是你到底把什么放到了模型眼前。
